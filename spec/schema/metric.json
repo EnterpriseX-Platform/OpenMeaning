@@ -1,6 +1,6 @@
 {
-  "$id": "https://raw.githubusercontent.com/CurfAI/CurfOntology/main/spec/schema/metric.json",
-  "title": "curf-ontology/1 metric",
+  "$id": "https://raw.githubusercontent.com/EnterpriseX-Platform/OpenMeaning/main/spec/schema/metric.json",
+  "title": "openmeaning/1 metric",
   "description": "metrics/<id>.yaml: a governed figure and the read-only SQL that computes it",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",

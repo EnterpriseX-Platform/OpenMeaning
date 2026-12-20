@@ -1,5 +1,5 @@
 /**
- * The Curf Ontology format, version curf-ontology/1.
+ * The OpenMeaning format, version openmeaning/1.
  *
  * One schema is the source of truth: the TypeScript types, the JSON Schema in
  * spec/ (scripts/write-json-schema.mjs) and SPEC.md all follow it. An ontology
@@ -15,7 +15,7 @@
  */
 import { z } from "zod";
 
-export const SPEC_VERSION = "curf-ontology/1" as const;
+export const SPEC_VERSION = "openmeaning/1" as const;
 
 /** A language tag: "en", "th", "zh", "pt-BR". */
 export const Lang = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, "a language tag such as en, th or pt-BR");
@@ -194,7 +194,7 @@ export const Metric = z
 
 export const Dialect = z.enum(["postgres", "mysql", "sqlite", "duckdb", "snowflake", "bigquery", "other"]);
 
-/** The manifest file (curf-ontology.yaml): what the ontology is about and in which languages. */
+/** The manifest file (openmeaning.yaml): what the ontology is about and in which languages. */
 export const Manifest = z
   .object({
     spec: z.literal(SPEC_VERSION),

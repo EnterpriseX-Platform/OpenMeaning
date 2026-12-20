@@ -59,9 +59,9 @@ describe("model client", () => {
     expect(host.bodies[1]!.chat_template_kwargs).toEqual({ enable_thinking: false });
   }, 15000);
 
-  it("reads settings from flags, then CURF_ONTOLOGY_*, then OPENAI_*", () => {
-    expect(modelConfig({}, { OPENAI_MODEL: "a", CURF_ONTOLOGY_MODEL: "b", OPENAI_BASE_URL: "http://x/v1/" })).toMatchObject({ model: "b", baseUrl: "http://x/v1" });
-    expect(modelConfig({ model: "c" }, { CURF_ONTOLOGY_MODEL: "b" }).model).toBe("c");
+  it("reads settings from flags, then OPENMEANING_*, then OPENAI_*", () => {
+    expect(modelConfig({}, { OPENAI_MODEL: "a", OPENMEANING_MODEL: "b", OPENAI_BASE_URL: "http://x/v1/" })).toMatchObject({ model: "b", baseUrl: "http://x/v1" });
+    expect(modelConfig({ model: "c" }, { OPENMEANING_MODEL: "b" }).model).toBe("c");
     expect(() => modelConfig({}, {})).toThrow(/which model/);
     expect(() => modelConfig({ model: "m", baseUrl: "file:///etc" }, {})).toThrow(/http/);
   });

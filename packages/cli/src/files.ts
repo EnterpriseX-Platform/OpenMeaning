@@ -1,7 +1,7 @@
 /**
  * The ontology on disk: one YAML file per object, so a pull request shows exactly what changed.
  *
- *   curf-ontology.yaml      the manifest: spec, name, languages, dialect
+ *   openmeaning.yaml      the manifest: spec, name, languages, dialect
  *   tables/<table>.yaml     a table and its columns
  *   entities/<id>.yaml      a business object
  *   metrics/<id>.yaml       a governed figure
@@ -29,9 +29,9 @@ import {
   type OntologyT,
   type RelationT,
   type TableT,
-} from "@curf/ontology";
+} from "@openmeaning/core";
 
-export const MANIFEST_FILE = "curf-ontology.yaml";
+export const MANIFEST_FILE = "openmeaning.yaml";
 export const RELATIONS_FILE = "relations.yaml";
 
 export type Where = { file: string };
@@ -82,7 +82,7 @@ export async function loadOntology(dir: string): Promise<{ ontology: OntologyT; 
   };
 
   const manifestPath = path.join(dir, MANIFEST_FILE);
-  if (!(await exists(manifestPath))) throw new OntologyFileError([{ file: manifestPath, message: `not found; run \`curf-ontology init ${dir}\`` }]);
+  if (!(await exists(manifestPath))) throw new OntologyFileError([{ file: manifestPath, message: `not found; run \`openmeaning init ${dir}\`` }]);
   const manifest = await read(manifestPath, Manifest);
   const located: Located = { tables: new Map(), entities: new Map(), metrics: new Map() };
   const tables: TableT[] = [];

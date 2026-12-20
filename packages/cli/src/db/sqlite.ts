@@ -1,5 +1,5 @@
 /** SQLite through better-sqlite3, opened read-only (the file must exist) with query_only on. */
-import { assertReadOnlySql, quoteIdent } from "@curf/ontology";
+import { assertReadOnlySql, quoteIdent } from "@openmeaning/core";
 import { normalizeType, type Db, type Row, type TableInfo } from "./types.js";
 
 type Statement = { all(...p: unknown[]): unknown[] };

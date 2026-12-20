@@ -1,4 +1,4 @@
-import type { ColumnTypeT, DialectT } from "@curf/ontology";
+import type { ColumnTypeT, DialectT } from "@openmeaning/core";
 
 export type ColumnInfo = { name: string; type: ColumnTypeT; rawType: string };
 export type ForeignKey = { columns: string[]; refTable: string; refColumns: string[] };

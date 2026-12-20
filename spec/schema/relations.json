@@ -1,6 +1,6 @@
 {
-  "$id": "https://raw.githubusercontent.com/CurfAI/CurfOntology/main/spec/schema/relations.json",
-  "title": "curf-ontology/1 relations",
+  "$id": "https://raw.githubusercontent.com/EnterpriseX-Platform/OpenMeaning/main/spec/schema/relations.json",
+  "title": "openmeaning/1 relations",
   "description": "relations.yaml: how tables join",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",

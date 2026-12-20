@@ -1,13 +1,13 @@
 {
-  "$id": "https://raw.githubusercontent.com/CurfAI/CurfOntology/main/spec/schema/manifest.json",
-  "title": "curf-ontology/1 manifest",
-  "description": "curf-ontology.yaml: the ontology's name, languages and SQL dialect",
+  "$id": "https://raw.githubusercontent.com/EnterpriseX-Platform/OpenMeaning/main/spec/schema/manifest.json",
+  "title": "openmeaning/1 manifest",
+  "description": "openmeaning.yaml: the ontology's name, languages and SQL dialect",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
     "spec": {
       "type": "string",
-      "const": "curf-ontology/1"
+      "const": "openmeaning/1"
     },
     "name": {
       "type": "string",

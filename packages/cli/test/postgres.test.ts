@@ -1,8 +1,8 @@
 /**
- * Against a real PostgreSQL. Runs only when CURF_ONTOLOGY_TEST_PG names a THROWAWAY database this test may fill
+ * Against a real PostgreSQL. Runs only when OPENMEANING_TEST_PG names a THROWAWAY database this test may fill
  * (it drops and creates the example's five tables in it), for example:
  *   docker run -d --rm -e POSTGRES_PASSWORD=test -e POSTGRES_DB=ontology_test -p 127.0.0.1:5448:5432 postgres:16-alpine
- *   CURF_ONTOLOGY_TEST_PG=postgres://postgres:test@127.0.0.1:5448/ontology_test npm test
+ *   OPENMEANING_TEST_PG=postgres://postgres:test@127.0.0.1:5448/ontology_test npm test
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
@@ -11,7 +11,7 @@ import { checkOntology } from "../src/check.js";
 import { loadOntology } from "../src/files.js";
 import { exampleDb, exampleOntology } from "./helpers.js";
 
-const URL = process.env.CURF_ONTOLOGY_TEST_PG;
+const URL = process.env.OPENMEANING_TEST_PG;
 
 describe.skipIf(!URL)("PostgreSQL adapter", () => {
   let db: Db;

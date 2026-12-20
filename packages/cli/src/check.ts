@@ -1,5 +1,5 @@
 /**
- * `curf-ontology check`: prove a committed ontology against the database it describes, the way tests prove code.
+ * `openmeaning check`: prove a committed ontology against the database it describes, the way tests prove code.
  *
  * Every table and listed column must exist; every entity key must be unique and never null; every relation must still
  * join (95% of values found, one side unique); every metric must return one row with a number. A failure on a
@@ -17,7 +17,7 @@ import {
   type Issue,
   type OntologyT,
   type StatusT,
-} from "@curf/ontology";
+} from "@openmeaning/core";
 import type { Db } from "./db/index.js";
 import { setEvidence, setRelationEvidence, type Located } from "./files.js";
 

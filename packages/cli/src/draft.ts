@@ -1,5 +1,5 @@
 /**
- * `curf-ontology draft`: propose an ontology for a database, and keep only what the data supports.
+ * `openmeaning draft`: propose an ontology for a database, and keep only what the data supports.
  *
  *   1. Read the catalog and profile each table (counts, ranges, the codes of low-cardinality columns).
  *   2. A model describes each table: what it is, what each column means, what its codes stand for, and the business
@@ -34,7 +34,7 @@ import {
   type RelationT,
   type TableT,
   type TextT,
-} from "@curf/ontology";
+} from "@openmeaning/core";
 import type { Db, TableInfo } from "./db/index.js";
 import type { Generate } from "./model.js";
 import { profileTable, type TableProfile } from "./profile.js";

@@ -3,7 +3,7 @@ import { fromOssie, toOssie, type OssieDocument } from "../src/index.js";
 import { sample } from "./fixture.js";
 
 describe("Ossie", () => {
-  it("exports portable parts and round-trips exactly through the CURF extension", () => {
+  it("exports portable parts and round-trips exactly through the OPENMEANING extension", () => {
     const o = sample();
     o.metrics.push({ ...o.metrics[0]!, id: "approved_amount", sql: "SELECT SUM(amount) AS value FROM budget_requests WHERE status = 'approved'" });
     const doc = toOssie(o);

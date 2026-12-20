@@ -1,6 +1,6 @@
-// Writes the JSON Schemas of curf-ontology/1 from the zod schemas in packages/core (the one source of the format).
+// Writes the JSON Schemas of openmeaning/1 from the zod schemas in packages/core (the one source of the format).
 // One schema per kind of file, so an editor can check each file as it is typed:
-//   # yaml-language-server: $schema=https://raw.githubusercontent.com/CurfAI/CurfOntology/main/spec/schema/table.json
+//   # yaml-language-server: $schema=https://raw.githubusercontent.com/EnterpriseX-Platform/OpenMeaning/main/spec/schema/table.json
 //
 //   node scripts/write-json-schema.mjs           write spec/schema/*.json
 //   node scripts/write-json-schema.mjs --check   fail if they are not what the code says (CI)
@@ -12,15 +12,15 @@ import { Entity, Manifest, Metric, Ontology, Relation, SPEC_VERSION, Table } fro
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "spec", "schema");
-const BASE = "https://raw.githubusercontent.com/CurfAI/CurfOntology/main/spec/schema/";
+const BASE = "https://raw.githubusercontent.com/EnterpriseX-Platform/OpenMeaning/main/spec/schema/";
 
 const kinds = {
-  manifest: [Manifest, "curf-ontology.yaml: the ontology's name, languages and SQL dialect"],
+  manifest: [Manifest, "openmeaning.yaml: the ontology's name, languages and SQL dialect"],
   table: [Table, "tables/<table>.yaml: what a table and each of its columns mean"],
   entity: [Entity, "entities/<id>.yaml: a business object, the table that holds it and its key"],
   metric: [Metric, "metrics/<id>.yaml: a governed figure and the read-only SQL that computes it"],
   relations: [z.object({ relations: z.array(Relation).default([]) }).strict(), "relations.yaml: how tables join"],
-  ontology: [Ontology, "The whole ontology in one document, as `curf-ontology export --format json` writes it"],
+  ontology: [Ontology, "The whole ontology in one document, as `openmeaning export --format json` writes it"],
 };
 
 const check = process.argv.includes("--check");

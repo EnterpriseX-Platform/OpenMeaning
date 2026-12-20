@@ -1,5 +1,5 @@
 /**
- * The read-only guard every query a Curf Ontology tool runs goes through first:
+ * The read-only guard every query an OpenMeaning ontology tool runs goes through first:
  * metric SQL a person or a model wrote, and the probes the tools build.
  *
  * It is the second line, not the first. Connect with a database user that can

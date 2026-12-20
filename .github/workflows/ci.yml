@@ -26,7 +26,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d ontology_test"
           --health-interval 2s --health-timeout 5s --health-retries 30
     env:
-      CURF_ONTOLOGY_TEST_PG: postgres://postgres:test@localhost:5432/ontology_test
+      OPENMEANING_TEST_PG: postgres://postgres:test@localhost:5432/ontology_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

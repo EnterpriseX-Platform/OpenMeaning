@@ -1,6 +1,6 @@
 /**
- * @curf/ontology: the Curf Ontology format (curf-ontology/1) and its rules.
- * Pure: no database, no model, no file system. The CLI (@curf/ontology-cli) does the I/O around it.
+ * @openmeaning/core: the OpenMeaning format (openmeaning/1) and its rules.
+ * Pure: no database, no model, no file system. The CLI (@openmeaning/cli) does the I/O around it.
  */
 export * from "./schema.js";
 export * from "./text.js";

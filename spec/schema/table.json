@@ -1,6 +1,6 @@
 {
-  "$id": "https://raw.githubusercontent.com/CurfAI/CurfOntology/main/spec/schema/table.json",
-  "title": "curf-ontology/1 table",
+  "$id": "https://raw.githubusercontent.com/EnterpriseX-Platform/OpenMeaning/main/spec/schema/table.json",
+  "title": "openmeaning/1 table",
   "description": "tables/<table>.yaml: what a table and each of its columns mean",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",

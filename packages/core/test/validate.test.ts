@@ -27,7 +27,7 @@ describe("validateOntology", () => {
   });
 
   it("rejects malformed files at parse time", () => {
-    expect(() => parseOntology({ spec: "curf-ontology/1", name: "x", metrics: [{ id: "Bad Id", label: "x", unit: "count", sql: "SELECT 1 AS value", tables: ["t"] }] })).toThrow();
-    expect(() => parseOntology({ spec: "curf-ontology/1", name: "x", tables: [{ name: "t", colums: [] }] })).toThrow();
+    expect(() => parseOntology({ spec: "openmeaning/1", name: "x", metrics: [{ id: "Bad Id", label: "x", unit: "count", sql: "SELECT 1 AS value", tables: ["t"] }] })).toThrow();
+    expect(() => parseOntology({ spec: "openmeaning/1", name: "x", tables: [{ name: "t", colums: [] }] })).toThrow();
   });
 });

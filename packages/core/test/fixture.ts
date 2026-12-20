@@ -3,7 +3,7 @@ import { parseOntology, type OntologyT } from "../src/index.js";
 /** A small bilingual ontology used across the core tests. */
 export function sample(): OntologyT {
   return parseOntology({
-    spec: "curf-ontology/1",
+    spec: "openmeaning/1",
     name: "budget",
     languages: ["en", "th"],
     dialect: "sqlite",

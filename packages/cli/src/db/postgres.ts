@@ -3,13 +3,13 @@
  * defaults to read-only too. Still: connect as a user that can only read.
  */
 import pg from "pg";
-import { assertReadOnlySql } from "@curf/ontology";
+import { assertReadOnlySql } from "@openmeaning/core";
 import { normalizeType, type Db, type Row, type TableInfo } from "./types.js";
 
 const qualified = (schema: string, table: string) => (schema === "public" ? table : `${schema}.${table}`);
 
 export async function openPostgres(url: string, opts: { timeoutMs: number; schemas?: string[] }): Promise<Db> {
-  const client = new pg.Client({ connectionString: url, application_name: "curf-ontology" });
+  const client = new pg.Client({ connectionString: url, application_name: "openmeaning" });
   await client.connect();
   await client.query("SET default_transaction_read_only = on");
   const parsed = new URL(url);

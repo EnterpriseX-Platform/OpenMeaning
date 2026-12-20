@@ -1,13 +1,13 @@
 {
-  "$id": "https://raw.githubusercontent.com/CurfAI/CurfOntology/main/spec/schema/ontology.json",
-  "title": "curf-ontology/1 ontology",
-  "description": "The whole ontology in one document, as `curf-ontology export --format json` writes it",
+  "$id": "https://raw.githubusercontent.com/EnterpriseX-Platform/OpenMeaning/main/spec/schema/ontology.json",
+  "title": "openmeaning/1 ontology",
+  "description": "The whole ontology in one document, as `openmeaning export --format json` writes it",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
     "spec": {
       "type": "string",
-      "const": "curf-ontology/1"
+      "const": "openmeaning/1"
     },
     "name": {
       "type": "string",

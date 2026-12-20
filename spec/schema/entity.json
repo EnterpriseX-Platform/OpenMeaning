@@ -1,6 +1,6 @@
 {
-  "$id": "https://raw.githubusercontent.com/CurfAI/CurfOntology/main/spec/schema/entity.json",
-  "title": "curf-ontology/1 entity",
+  "$id": "https://raw.githubusercontent.com/EnterpriseX-Platform/OpenMeaning/main/spec/schema/entity.json",
+  "title": "openmeaning/1 entity",
   "description": "entities/<id>.yaml: a business object, the table that holds it and its key",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",

@@ -1,12 +1,12 @@
 # Security
 
-Curf Ontology runs queries on your databases and sends descriptions of them to a model you choose, so we take
+OpenMeaning runs queries on your databases and sends descriptions of them to a model you choose, so we take
 reports seriously.
 
 ## Reporting a vulnerability
 
 Please report privately through GitHub: **Security → Report a vulnerability** on
-[CurfAI/CurfOntology](https://github.com/CurfAI/CurfOntology/security/advisories/new). Do not open a public issue.
+[EnterpriseX-Platform/OpenMeaning](https://github.com/EnterpriseX-Platform/OpenMeaning/security/advisories/new). Do not open a public issue.
 Include what you found, how to reproduce it, and what an attacker could do with it. We will acknowledge the report
 within five working days and keep you informed until it is fixed.
 
@@ -23,7 +23,7 @@ person wrote.
 - **What a model sees** during `draft` is names, types, counts, ranges and the common values of low-cardinality
   columns, never rows. Columns whose names suggest personal or secret data never have values sent, and
   `--samples 0` sends no values at all. Nothing is sent anywhere else.
-- **Secrets.** Database passwords are never written to labels, logs or files. Prefer `CURF_ONTOLOGY_DB` and
-  `CURF_ONTOLOGY_API_KEY` to command-line arguments.
+- **Secrets.** Database passwords are never written to labels, logs or files. Prefer `OPENMEANING_DB` and
+  `OPENMEANING_API_KEY` to command-line arguments.
 - **MCP** serves published definitions only unless told otherwise, and its only database tool runs a governed
   metric's reviewed query.

@@ -2,12 +2,12 @@
  * Apache Ossie (incubating, spec 0.3.0.dev0) in and out.
  *
  * Export: tables become datasets, columns fields, entity keys primary keys, relations relationships, metrics metrics.
- * Ossie has no languages, statuses or evidence, so the whole ontology also rides in a `CURF` non-portable extension,
- * and a Curf reader gets it back exactly. A metric that is one aggregate over one table (`SELECT SUM(x) AS value FROM t`)
+ * Ossie has no languages, statuses or evidence, so the whole ontology also rides in an `OPENMEANING` non-portable extension,
+ * and an OpenMeaning reader gets it back exactly. A metric that is one aggregate over one table (`SELECT SUM(x) AS value FROM t`)
  * becomes a portable dataset metric; any other query travels only as a dialect-specific scalar query.
  *
  * Import: an Ossie document from another tool becomes drafts (source: imported) for a person to review and `check`.
- * Computed fields, query datasets and cross-dataset metrics have no faithful Curf form yet; they are reported, not guessed.
+ * Computed fields, query datasets and cross-dataset metrics have no faithful OpenMeaning form yet; they are reported, not guessed.
  * Pure: objects in, objects out. Reading and writing YAML is the caller's.
  */
 import { Ontology, SPEC_VERSION, type ColumnTypeT, type DialectT, type OntologyT, type TableT } from "./schema.js";
@@ -16,7 +16,7 @@ import { quoteIdent } from "./probes.js";
 import { readOnlySqlProblem, tablesNamedIn } from "./sqlGuard.js";
 
 export const OSSIE_VERSION = "0.3.0.dev0";
-export const OSSIE_VENDOR = "CURF";
+export const OSSIE_VENDOR = "OPENMEANING";
 
 type OssieExpression = { sql?: string; nonportable_dialects?: Array<{ dialect: string; expression: string }> };
 type OssieAiContext = string | { instructions?: string; synonyms?: string[]; examples?: string[] };
@@ -189,7 +189,7 @@ const snake = (s: string) => {
 };
 const human = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
-/** Ossie document → ontology. A document Curf exported comes back exactly; anything else becomes drafts. */
+/** Ossie document → ontology. A document OpenMeaning exported comes back exactly; anything else becomes drafts. */
 export function fromOssie(doc: OssieDocument, opts: { name?: string; dialect?: DialectT } = {}): OssieImport {
   const ext = doc.nonportable_extensions?.find((e) => e.vendor_name === OSSIE_VENDOR);
   if (ext && ext.data && (ext.data as { spec?: unknown }).spec === SPEC_VERSION && (ext.data as { ontology?: unknown }).ontology) {
@@ -207,7 +207,7 @@ export function fromOssie(doc: OssieDocument, opts: { name?: string; dialect?: D
     let table: string | undefined;
     if (typeof ds.source === "string") {
       if (/^[\w$.]+$/.test(ds.source.trim())) table = ds.source.trim();
-      else warnings.push(`dataset ${ds.name}: its source is a query, which has no Curf form yet; skipped`);
+      else warnings.push(`dataset ${ds.name}: its source is a query, which has no OpenMeaning form yet; skipped`);
     } else if (ds.source?.kind === "table" && Array.isArray(ds.source.identifier) && ds.source.identifier.length) {
       table = ds.source.identifier.join(".");
     } else {
@@ -221,7 +221,7 @@ export function fromOssie(doc: OssieDocument, opts: { name?: string; dialect?: D
     for (const f of ds.fields ?? []) {
       const m = f.expression?.sql?.match(BARE);
       if (!m) {
-        warnings.push(`dataset ${ds.name}, field ${f.name}: a computed field has no Curf form yet; skipped`);
+        warnings.push(`dataset ${ds.name}, field ${f.name}: a computed field has no OpenMeaning form yet; skipped`);
         continue;
       }
       const col = m[1]!.trim();

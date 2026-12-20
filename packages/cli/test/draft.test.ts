@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
-import { Ontology } from "@curf/ontology";
+import { Ontology } from "@openmeaning/core";
 import { openDb } from "../src/db/index.js";
 import { draftOntology } from "../src/draft.js";
 import { loadOntology, newManifest, toYaml } from "../src/files.js";
@@ -90,7 +90,7 @@ describe("draft", () => {
       expect(r.families).toEqual([{ id: "budget_requests", members: expect.arrayContaining(["budget_requests (current)", "budget_requests_fy2568 (FY2568)"]) }]);
 
       // What was written is a loadable, draft-only ontology.
-      writeFileSync(path.join(dir, "curf-ontology.yaml"), toYaml(newManifest("test", ["en", "th"], "sqlite")));
+      writeFileSync(path.join(dir, "openmeaning.yaml"), toYaml(newManifest("test", ["en", "th"], "sqlite")));
       const { ontology } = await loadOntology(dir);
       expect(ontology.tables.every((t) => t.status === "draft" && t.source === "suggested")).toBe(true);
       const req = ontology.tables.find((t) => t.name === "budget_requests")!;

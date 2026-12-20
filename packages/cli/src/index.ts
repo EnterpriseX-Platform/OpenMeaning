@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * curf-ontology: draft, check, validate, convert and serve a Curf Ontology.
+ * openmeaning: draft, check, validate, convert and serve an OpenMeaning ontology.
  * Exit codes: 0 fine, 1 the ontology has errors (validate / check), 2 the command could not run.
  */
 import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { parse as parseYaml } from "yaml";
-import { Ontology, fromOssie, toOssie, validateOntology, type DialectT, type Issue, type OntologyT } from "@curf/ontology";
+import { Ontology, fromOssie, toOssie, validateOntology, type DialectT, type Issue, type OntologyT } from "@openmeaning/core";
 import { openDb, redact } from "./db/index.js";
 import { OntologyFileError, appendRelations, loadOntology, newManifest, toYaml, writeEntity, writeManifest, writeMetric, writeTable, MANIFEST_FILE } from "./files.js";
 import { draftOntology } from "./draft.js";
@@ -17,24 +17,24 @@ import { buildTools, cachedLoader, serveStdio } from "./mcp.js";
 
 const VERSION = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
 
-const HELP = `curf-ontology ${VERSION}: what your data means, checked against the data.
+const HELP = `openmeaning ${VERSION}: what your data means, checked against the data.
 
 Usage
-  curf-ontology init [dir]       --name <name> [--languages en,th] [--dialect postgres|sqlite|…]
-  curf-ontology draft [dir]      --db <url> --model <name> [options]   draft from a database
-  curf-ontology check [dir]      --db <url> [--strict] [--update-evidence]   prove it against the data
-  curf-ontology validate [dir]   offline checks: references, read-only SQL, languages
-  curf-ontology export [dir]     --format json|ossie [--out file] [--lang en]
-  curf-ontology import <file> [dir]   --format json|ossie [--dialect postgres]   files that exist are kept
-  curf-ontology mcp [dir]        [--db <url>] [--include-drafts]   serve it to agents over MCP (stdio)
+  openmeaning init [dir]       --name <name> [--languages en,th] [--dialect postgres|sqlite|…]
+  openmeaning draft [dir]      --db <url> --model <name> [options]   draft from a database
+  openmeaning check [dir]      --db <url> [--strict] [--update-evidence]   prove it against the data
+  openmeaning validate [dir]   offline checks: references, read-only SQL, languages
+  openmeaning export [dir]     --format json|ossie [--out file] [--lang en]
+  openmeaning import <file> [dir]   --format json|ossie [--dialect postgres]   files that exist are kept
+  openmeaning mcp [dir]        [--db <url>] [--include-drafts]   serve it to agents over MCP (stdio)
 
 [dir] is the ontology folder (default: ./ontology).
---db takes postgres://… or a SQLite file; CURF_ONTOLOGY_DB works too, and keeps a password out of your shell history.
+--db takes postgres://… or a SQLite file; OPENMEANING_DB works too, and keeps a password out of your shell history.
 Connect as a database user that can only read. Every query is also checked and run read-only.
 
 draft options
-  --model <name>         or CURF_ONTOLOGY_MODEL. Any OpenAI-compatible host:
-  --base-url <url>       or CURF_ONTOLOGY_BASE_URL (default https://api.openai.com/v1); key in CURF_ONTOLOGY_API_KEY
+  --model <name>         or OPENMEANING_MODEL. Any OpenAI-compatible host:
+  --base-url <url>       or OPENMEANING_BASE_URL (default https://api.openai.com/v1); key in OPENMEANING_API_KEY
   --no-thinking          ask a thinking model (Qwen on vLLM…) to answer without thinking first
   --languages en,th      languages to write every text in (default: the manifest's, else en)
   --tables a,b*          only these tables (* matches anything); --exclude tmp_*,*_bak
@@ -63,8 +63,8 @@ function printIssues(issues: Issue[]) {
 }
 
 function dbTarget(v: unknown): string {
-  const t = (typeof v === "string" && v) || process.env.CURF_ONTOLOGY_DB;
-  if (!t) throw new UsageError("say which database: --db <url> or CURF_ONTOLOGY_DB");
+  const t = (typeof v === "string" && v) || process.env.OPENMEANING_DB;
+  if (!t) throw new UsageError("say which database: --db <url> or OPENMEANING_DB");
   return t;
 }
 
@@ -201,7 +201,7 @@ async function main(argv: string[]): Promise<number> {
           out(`Model: ${usage.calls} calls, ${usage.inputTokens} input and ${usage.outputTokens} output tokens.`);
           if (!values["dry-run"]) {
             out(`Wrote ${report.written.tables} tables, ${report.written.entities} entities, ${report.written.relations} relations and ${report.written.metrics} metrics to ${dir}, all as drafts.`);
-            out("Review them, set status: published on what you vouch for, and run `curf-ontology check` in CI.");
+            out("Review them, set status: published on what you vouch for, and run `openmeaning check` in CI.");
           }
         }
         // Every table the model was asked about failed: the run did not do its job, whatever else it found.
@@ -237,7 +237,7 @@ async function main(argv: string[]): Promise<number> {
       let r: { ontology: OntologyT; warnings: string[]; exact: boolean };
       if (format === "json") {
         const parsed = Ontology.safeParse(JSON.parse(body));
-        if (!parsed.success) throw new UsageError(`${file} is not a curf-ontology/1 document: ${parsed.error.issues.slice(0, 5).map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
+        if (!parsed.success) throw new UsageError(`${file} is not a openmeaning/1 document: ${parsed.error.issues.slice(0, 5).map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
         r = { ontology: parsed.data, warnings: [], exact: true };
       } else r = fromOssie(parseYaml(body, { maxAliasCount: 100 }), values.dialect ? { dialect: values.dialect as DialectT } : {});
       for (const w of r.warnings) err(`! ${w}`);
@@ -249,7 +249,7 @@ async function main(argv: string[]): Promise<number> {
       for (const e of o.entities) if ((await writeEntity(dir, e)) === "written") n++;
       for (const m of o.metrics) if ((await writeMetric(dir, m)) === "written") n++;
       n += await appendRelations(dir, o.relations);
-      out(`${r.exact ? "Restored" : "Imported"} ${n} objects into ${dir}${r.exact ? "" : " as drafts"}; files that already existed were left as they are.${r.exact ? "" : " Run `curf-ontology check` to see which hold on your data."}`);
+      out(`${r.exact ? "Restored" : "Imported"} ${n} objects into ${dir}${r.exact ? "" : " as drafts"}; files that already existed were left as they are.${r.exact ? "" : " Run `openmeaning check` to see which hold on your data."}`);
       return 0;
     }
 
@@ -257,15 +257,15 @@ async function main(argv: string[]): Promise<number> {
       const { values, positionals } = parseArgs({ args: rest, allowPositionals: true, options: { db: { type: "string" }, "include-drafts": { type: "boolean" }, schema: { type: "string" } } });
       const dir = positionals[0] ?? "ontology";
       await loadOntology(dir);
-      const target = (values.db as string | undefined) ?? process.env.CURF_ONTOLOGY_DB;
+      const target = (values.db as string | undefined) ?? process.env.OPENMEANING_DB;
       const db = target ? await openDb(target, { ...(list(values.schema) ? { schemas: list(values.schema)! } : {}) }) : undefined;
       await serveStdio(buildTools(cachedLoader(dir), { includeDrafts: !!values["include-drafts"], ...(db ? { db } : {}) }), VERSION);
-      err(`curf-ontology MCP server on stdio, serving ${dir}${db ? ` with ${db.label}` : ""}${values["include-drafts"] ? " (drafts included)" : ""}.`);
+      err(`openmeaning MCP server on stdio, serving ${dir}${db ? ` with ${db.label}` : ""}${values["include-drafts"] ? " (drafts included)" : ""}.`);
       return -1;
     }
 
     default:
-      throw new UsageError(`unknown command "${cmd}"; run curf-ontology help`);
+      throw new UsageError(`unknown command "${cmd}"; run openmeaning help`);
   }
 }
 
@@ -278,10 +278,10 @@ main(process.argv.slice(2)).then(
       for (const p of e.problems) err(`✗ ${p.file}: ${p.message}`);
       process.exitCode = 1;
     } else if (e instanceof UsageError || (e as { code?: string })?.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION") {
-      err(`curf-ontology: ${e.message}`);
+      err(`openmeaning: ${e.message}`);
       process.exitCode = 2;
     } else {
-      err(`curf-ontology: ${e instanceof Error ? e.message : String(e)}`);
+      err(`openmeaning: ${e instanceof Error ? e.message : String(e)}`);
       process.exitCode = 2;
     }
   },

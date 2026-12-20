@@ -1,18 +1,18 @@
 {
-  "name": "@curf/ontology-cli",
+  "name": "@openmeaning/cli",
   "version": "0.1.0",
-  "description": "curf-ontology: draft an ontology from your database with any OpenAI-compatible model, check every draft against the data with read-only queries, keep it as YAML in git, and serve it to agents over MCP.",
+  "description": "openmeaning: draft an ontology from your database with any OpenAI-compatible model, check every draft against the data with read-only queries, keep it as YAML in git, and serve it to agents over MCP.",
   "license": "Apache-2.0",
-  "homepage": "https://github.com/CurfAI/CurfOntology#readme",
+  "homepage": "https://github.com/EnterpriseX-Platform/OpenMeaning#readme",
   "bugs": {
-    "url": "https://github.com/CurfAI/CurfOntology/issues"
+    "url": "https://github.com/EnterpriseX-Platform/OpenMeaning/issues"
   },
   "publishConfig": {
     "access": "public"
   },
   "type": "module",
   "bin": {
-    "curf-ontology": "dist/index.js"
+    "openmeaning": "dist/index.js"
   },
   "main": "./dist/lib.js",
   "types": "./dist/lib.d.ts",
@@ -33,12 +33,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/CurfAI/CurfOntology.git",
+    "url": "git+https://github.com/EnterpriseX-Platform/OpenMeaning.git",
     "directory": "packages/cli"
   },
   "keywords": ["ontology", "semantic-layer", "mcp", "text-to-sql", "data-dictionary", "postgres", "sqlite", "thai"],
   "dependencies": {
-    "@curf/ontology": "0.1.0",
+    "@openmeaning/core": "0.1.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "pg": "^8.20.0",
     "yaml": "^2.9.1",

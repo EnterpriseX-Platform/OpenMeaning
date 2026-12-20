@@ -1,5 +1,5 @@
 /**
- * `curf-ontology mcp`: the ontology as read-only MCP tools over stdio, for any agent (Claude, ChatGPT, an in-house
+ * `openmeaning mcp`: the ontology as read-only MCP tools over stdio, for any agent (Claude, ChatGPT, an in-house
  * one) to read before it writes SQL: which governed figure answers a question, what a table and its columns mean,
  * how two tables join.
  *
@@ -22,7 +22,7 @@ import {
   allTexts,
   type OntologyT,
   type StatusT,
-} from "@curf/ontology";
+} from "@openmeaning/core";
 import { loadOntology } from "./files.js";
 import type { Db } from "./db/index.js";
 
@@ -189,7 +189,7 @@ export function cachedLoader(dir: string, ms = 2000): () => Promise<OntologyT> {
 }
 
 export function createMcpServer(tools: ToolDef[], version: string): McpServer {
-  const server = new McpServer({ name: "curf-ontology", version });
+  const server = new McpServer({ name: "openmeaning", version });
   for (const t of tools) {
     server.registerTool(t.name, { title: t.title, description: t.description, ...(t.inputSchema ? { inputSchema: t.inputSchema } : {}) }, async (args: Record<string, unknown>) => {
       try {

@@ -1,11 +1,11 @@
-# @curf/ontology
+# @openmeaning/core
 
-The [Curf Ontology](https://github.com/CurfAI/CurfOntology) format (`curf-ontology/1`) and its rules, as a pure
+The [OpenMeaning](https://github.com/EnterpriseX-Platform/OpenMeaning) format (`openmeaning/1`) and its rules, as a pure
 TypeScript library: no database, no model, no file system. One dependency, zod. Runs in Node, a browser or an edge
 function.
 
 ```ts
-import { parseOntology, validateOntology, assertReadOnlySql, coverage, findJoinPath, toOssie, fromOssie } from "@curf/ontology";
+import { parseOntology, validateOntology, assertReadOnlySql, coverage, findJoinPath, toOssie, fromOssie } from "@openmeaning/core";
 ```
 
 | Export | What it does |
@@ -19,6 +19,6 @@ import { parseOntology, validateOntology, assertReadOnlySql, coverage, findJoinP
 | `coverage(question, o)` | Which metrics, entities, tables, columns and codes a question names, in any language (Thai included). |
 | `findJoinPath(o, a, b)`, `joinClause` | The shortest chain of described joins between two tables. |
 | `textFilters(sql)`, `closeValues(wanted, stored)`, `similarity(a, b)` | Why a query returned nothing: the text filters in a SELECT, and the stored values nearest to what was asked (character bigrams, so Thai and Chinese work). |
-| `toOssie(o)`, `fromOssie(doc)` | Apache Ossie interchange; lossless between Curf tools. |
+| `toOssie(o)`, `fromOssie(doc)` | Apache Ossie interchange; lossless between OpenMeaning tools. |
 
-See [SPEC.md](https://github.com/CurfAI/CurfOntology/blob/main/SPEC.md) for the format. Apache-2.0.
+See [SPEC.md](https://github.com/EnterpriseX-Platform/OpenMeaning/blob/main/SPEC.md) for the format. Apache-2.0.

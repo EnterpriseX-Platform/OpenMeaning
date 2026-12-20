@@ -113,7 +113,7 @@ export function validateOntology(o: OntologyT): Issue[] {
       for (const l of have) if (!langs.includes(l)) undeclared.add(l);
     }
     if (status === "published" && missing.size) warn("missing_language", path, `some text is not given in ${[...missing].join(", ")}`);
-    if (undeclared.size) warn("undeclared_language", path, `text in ${[...undeclared].join(", ")}, which curf-ontology.yaml does not list`);
+    if (undeclared.size) warn("undeclared_language", path, `text in ${[...undeclared].join(", ")}, which openmeaning.yaml does not list`);
   }
 
   // Family members should have the same columns.

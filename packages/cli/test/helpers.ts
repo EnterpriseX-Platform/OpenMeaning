@@ -8,7 +8,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const EXAMPLE = path.join(ROOT, "examples", "thai-budget");
 export const CLI = path.join(ROOT, "packages", "cli", "dist", "index.js");
 
-export function tempDir(prefix = "curf-ontology-"): string {
+export function tempDir(prefix = "openmeaning-"): string {
   return mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 

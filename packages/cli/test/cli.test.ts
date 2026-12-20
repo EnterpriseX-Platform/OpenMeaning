@@ -5,11 +5,11 @@ import path from "node:path";
 import { CLI, EXAMPLE, exampleDb, exampleOntology, tempDir } from "./helpers.js";
 
 const run = (...args: string[]) => {
-  const r = spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", env: { ...process.env, CURF_ONTOLOGY_DB: "" } });
+  const r = spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", env: { ...process.env, OPENMEANING_DB: "" } });
   return { code: r.status, out: r.stdout, err: r.stderr };
 };
 
-describe("the curf-ontology command", () => {
+describe("the openmeaning command", () => {
   it("exits 0 on a good ontology, 1 when it has errors, 2 when it cannot run", () => {
     expect(run("validate", path.join(EXAMPLE, "ontology")).code).toBe(0);
     const dir = exampleOntology();
@@ -26,9 +26,9 @@ describe("the curf-ontology command", () => {
   it("starts a folder without overwriting one", () => {
     const dir = path.join(tempDir(), "ontology");
     expect(run("init", dir, "--name", "shop", "--languages", "en,th", "--dialect", "postgres").out).toContain("Created");
-    expect(readFileSync(path.join(dir, "curf-ontology.yaml"), "utf8")).toContain("dialect: postgres");
+    expect(readFileSync(path.join(dir, "openmeaning.yaml"), "utf8")).toContain("dialect: postgres");
     expect(run("init", dir, "--name", "other").out).toContain("already exists");
-    expect(readFileSync(path.join(dir, "curf-ontology.yaml"), "utf8")).toContain("name: shop");
+    expect(readFileSync(path.join(dir, "openmeaning.yaml"), "utf8")).toContain("name: shop");
   });
 
   it("turns an exported bundle back into the same folder, and an Ossie file into one that checks", () => {

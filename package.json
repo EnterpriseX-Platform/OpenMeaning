@@ -1,7 +1,7 @@
 {
-  "name": "curf-ontology-repo",
+  "name": "openmeaning-repo",
   "private": true,
-  "description": "Curf Ontology: an open format and tools for describing what your data means, checked against the data itself.",
+  "description": "OpenMeaning: an open format and tools for describing what your data means, checked against the data itself.",
   "license": "Apache-2.0",
   "type": "module",
   "workspaces": [
@@ -12,7 +12,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -b packages/core packages/cli && npm run build:cjs -w @curf/ontology",
+    "build": "tsc -b packages/core packages/cli && npm run build:cjs -w @openmeaning/core",
     "clean": "tsc -b --clean packages/core packages/cli && node -e \"require('fs').rmSync('packages/core/dist/cjs',{recursive:true,force:true})\"",
     "test": "vitest run",
     "typecheck": "tsc -b packages/core packages/cli --noEmit false",

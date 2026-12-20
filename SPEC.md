@@ -1,6 +1,6 @@
-# The Curf Ontology format, `curf-ontology/1`
+# The OpenMeaning format, `openmeaning/1`
 
-A Curf Ontology says what the data in a SQL database means: what each table and column holds, which business objects
+An OpenMeaning ontology says what the data in a SQL database means: what each table and column holds, which business objects
 the rows are, how tables join, and how the figures people ask about are computed. It is written for two readers: a
 person reviewing it in a pull request, and an AI agent that reads it before it writes SQL.
 
@@ -21,7 +21,7 @@ schemas win and this document is a bug.
 
 ```
 ontology/
-  curf-ontology.yaml        the manifest
+  openmeaning.yaml        the manifest
   tables/<table>.yaml       one per table or view
   entities/<id>.yaml        one per business entity
   metrics/<id>.yaml         one per governed metric
@@ -35,7 +35,7 @@ is identified by the `name` or `id` inside it. A table named `finance.gl_lines` 
 To have an editor check a file as it is typed, start it with the schema for its kind:
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/CurfAI/CurfOntology/main/spec/schema/table.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/EnterpriseX-Platform/OpenMeaning/main/spec/schema/table.json
 ```
 
 ## Common types
@@ -51,10 +51,10 @@ To have an editor check a file as it is typed, start it with the schema for its 
 
 Unknown keys are errors everywhere else, so a misspelt `descripton` is caught instead of silently ignored.
 
-## Manifest: `curf-ontology.yaml`
+## Manifest: `openmeaning.yaml`
 
 ```yaml
-spec: curf-ontology/1          # required, exactly this
+spec: openmeaning/1          # required, exactly this
 name: thai-budget-example      # required
 description: { en: ..., th: ... }
 languages: [en, th]            # default [en]; the first is the default language
@@ -168,7 +168,7 @@ Tables of the same columns that differ by period are one family: `budget_request
 
 ### Validation (offline)
 
-`curf-ontology validate` and `validateOntology()`. Errors make the ontology unusable; warnings are worth a look.
+`openmeaning validate` and `validateOntology()`. Errors make the ontology unusable; warnings are worth a look.
 
 | Code | Level | Meaning |
 |---|---|---|
@@ -186,7 +186,7 @@ Tables of the same columns that differ by period are one family: `budget_request
 
 ### Checks against the data
 
-`curf-ontology check`. A failure on a published object is an error; on a draft it is a warning (an error with
+`openmeaning check`. A failure on a published object is an error; on a draft it is a warning (an error with
 `--strict`). Deprecated objects are skipped.
 
 | Code | The claim that failed |
@@ -215,17 +215,17 @@ connection as a second line:
 
 ## Interchange: Apache Ossie
 
-`curf-ontology export --format ossie` writes an Apache Ossie (incubating) semantic-model document (version
+`openmeaning export --format ossie` writes an Apache Ossie (incubating) semantic-model document (version
 `0.3.0.dev0`), so any tool that reads Ossie can use the ontology:
 
-| Curf | Ossie |
+| OpenMeaning | Ossie |
 |---|---|
 | table, columns | dataset (`source.kind: table`), fields; descriptions in one chosen language (`--lang`) |
 | entity | the dataset's `primary_key`, label and aliases in `ai_context.synonyms` |
 | relation | relationship with cardinality |
 | simple metric (`SELECT <expr> AS value FROM <table>`) | dataset metric with the expression |
 | any other metric | model metric with the whole query under `nonportable_dialects` for the ontology's dialect |
-| everything | the whole ontology under `nonportable_extensions`, vendor `CURF` |
+| everything | the whole ontology under `nonportable_extensions`, vendor `OPENMEANING` |
 
 Reading that file back gives the original ontology exactly. Reading an Ossie document from another tool gives drafts
 (`source: imported`) for a person to review and `check`: datasets on tables, plain-column fields, dataset metrics, and
@@ -235,5 +235,5 @@ sources are reported and skipped.
 ## Versioning
 
 The manifest's `spec` names the format version. Additions that old readers can ignore (a new optional key, a new
-`extensions` vendor) keep `curf-ontology/1`. Anything that changes the meaning of an existing file is
-`curf-ontology/2`, with a converter.
+`extensions` vendor) keep `openmeaning/1`. Anything that changes the meaning of an existing file is
+`openmeaning/2`, with a converter.

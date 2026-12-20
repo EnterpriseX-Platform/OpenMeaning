@@ -1,6 +1,6 @@
-# A Curf Ontology for the fictional Thai budget database built by ../make-db.mjs.
-# Every object here is published: a person reviewed it. `curf-ontology check` proves it against the data.
-spec: curf-ontology/1
+# An OpenMeaning ontology for the fictional Thai budget database built by ../make-db.mjs.
+# Every object here is published: a person reviewed it. `openmeaning check` proves it against the data.
+spec: openmeaning/1
 name: thai-budget-example
 description:
   en: Budget requests of fictional Thai government agencies for fiscal years 2568 and 2569, what was approved, and what has been paid out.

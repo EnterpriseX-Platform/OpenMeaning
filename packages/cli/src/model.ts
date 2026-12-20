@@ -32,18 +32,18 @@ export class ModelError extends Error {
   }
 }
 
-/** Read the model settings from flags, then CURF_ONTOLOGY_* variables, then OPENAI_* variables. */
+/** Read the model settings from flags, then OPENMEANING_* variables, then OPENAI_* variables. */
 export function modelConfig(flags: { baseUrl?: string; model?: string; noThinking?: boolean; timeoutMs?: number; maxTokens?: number }, env = process.env): ModelConfig {
-  const baseUrl = (flags.baseUrl ?? env.CURF_ONTOLOGY_BASE_URL ?? env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
+  const baseUrl = (flags.baseUrl ?? env.OPENMEANING_BASE_URL ?? env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
   if (!/^https?:\/\//i.test(baseUrl)) throw new ModelError(`the model base URL must start with http:// or https:// (got "${baseUrl}")`);
-  const model = flags.model ?? env.CURF_ONTOLOGY_MODEL ?? env.OPENAI_MODEL;
-  if (!model) throw new ModelError("say which model to use: --model <name> or CURF_ONTOLOGY_MODEL");
-  const apiKey = env.CURF_ONTOLOGY_API_KEY ?? env.OPENAI_API_KEY;
+  const model = flags.model ?? env.OPENMEANING_MODEL ?? env.OPENAI_MODEL;
+  if (!model) throw new ModelError("say which model to use: --model <name> or OPENMEANING_MODEL");
+  const apiKey = env.OPENMEANING_API_KEY ?? env.OPENAI_API_KEY;
   return {
     baseUrl,
     ...(apiKey ? { apiKey } : {}),
     model,
-    noThinking: flags.noThinking ?? /^(1|true|on|yes)$/i.test(env.CURF_ONTOLOGY_NO_THINKING ?? ""),
+    noThinking: flags.noThinking ?? /^(1|true|on|yes)$/i.test(env.OPENMEANING_NO_THINKING ?? ""),
     timeoutMs: flags.timeoutMs ?? 240000,
     maxTokens: flags.maxTokens ?? 8000,
     temperature: 0.2,
