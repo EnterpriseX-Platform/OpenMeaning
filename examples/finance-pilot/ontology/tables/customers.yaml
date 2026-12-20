@@ -1,0 +1,8 @@
+name: customers
+description: { en: Customers in the CRM, th: ลูกค้าในระบบ CRM }
+grain: { en: One customer, th: ลูกค้าหนึ่งราย }
+columns:
+  - { name: customer_code, type: text }
+  - { name: name, type: text, sensitivity: pii }
+  - { name: segment, type: text }
+status: published

@@ -6,6 +6,7 @@
  *   entities/<id>.yaml      a business object
  *   metrics/<id>.yaml       a governed figure
  *   relations.yaml          every relation, under `relations:`
+ *   objects/<id>.yaml       an object type: a business object read from a named source
  *
  * Tools add files; they never overwrite one a person may have edited. Evidence updates go through the YAML
  * document API so comments and key order survive.
@@ -18,6 +19,7 @@ import {
   Entity,
   Manifest,
   Metric,
+  ObjectType,
   Ontology,
   Relation,
   SPEC_VERSION,
@@ -26,6 +28,7 @@ import {
   type EntityT,
   type ManifestT,
   type MetricT,
+  type ObjectTypeT,
   type OntologyT,
   type RelationT,
   type TableT,
@@ -39,6 +42,7 @@ export type Located = {
   tables: Map<string, string>;
   entities: Map<string, string>;
   metrics: Map<string, string>;
+  objects: Map<string, string>;
 };
 
 export class OntologyFileError extends Error {
@@ -84,7 +88,7 @@ export async function loadOntology(dir: string): Promise<{ ontology: OntologyT; 
   const manifestPath = path.join(dir, MANIFEST_FILE);
   if (!(await exists(manifestPath))) throw new OntologyFileError([{ file: manifestPath, message: `not found; run \`openmeaning init ${dir}\`` }]);
   const manifest = await read(manifestPath, Manifest);
-  const located: Located = { tables: new Map(), entities: new Map(), metrics: new Map() };
+  const located: Located = { tables: new Map(), entities: new Map(), metrics: new Map(), objects: new Map() };
   const tables: TableT[] = [];
   for (const f of await yamlFiles(path.join(dir, "tables"))) {
     const t = await read(f, Table);
@@ -109,11 +113,19 @@ export async function loadOntology(dir: string): Promise<{ ontology: OntologyT; 
       located.metrics.set(m.id, f);
     }
   }
+  const objects: ObjectTypeT[] = [];
+  for (const f of await yamlFiles(path.join(dir, "objects"))) {
+    const ob = await read(f, ObjectType);
+    if (ob) {
+      objects.push(ob);
+      located.objects.set(ob.id, f);
+    }
+  }
   const relFile = path.join(dir, RELATIONS_FILE);
   const relations = (await exists(relFile)) ? (await read(relFile, z.object({ relations: z.array(Relation).default([]) }).strict()))?.relations ?? [] : [];
 
   if (problems.length || !manifest) throw new OntologyFileError(problems);
-  const ontology = Ontology.parse({ ...manifest, tables, entities, relations, metrics });
+  const ontology = Ontology.parse({ ...manifest, tables, entities, relations, metrics, objects });
   return { ontology, located };
 }
 
@@ -167,6 +179,10 @@ export async function writeEntity(dir: string, e: EntityT): Promise<"written" | 
 
 export async function writeMetric(dir: string, m: MetricT): Promise<"written" | "exists"> {
   return writeIfAbsent(path.join(dir, "metrics", `${m.id}.yaml`), toYaml(Metric.parse(m)));
+}
+
+export async function writeObject(dir: string, ob: ObjectTypeT): Promise<"written" | "exists"> {
+  return writeIfAbsent(path.join(dir, "objects", `${ob.id}.yaml`), toYaml(ObjectType.parse(ob)));
 }
 
 /** Add relations to relations.yaml, skipping any already there. Returns how many were added. */

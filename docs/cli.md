@@ -54,6 +54,18 @@ Proves every claim against the database. A failure on a **published** object is 
 warning (an error with `--strict`). `--update-evidence` writes fresh evidence into the files, `--json` for CI,
 `--schema`, `--timeout <s>` (default 30). Run it in CI after migrations.
 
+## `release [dir] --version <n> [--out file] [--include-drafts]`
+
+Compiles the published object types into one `openmeaning-release/0` JSON document
+([schema](../spec/schema/release.json)): links in both directions, a name index in every language, and a SHA-256
+content hash. Refuses a folder with `validate` errors, or a published object linking to one that is not published.
+`--include-drafts` adds drafts for a preview, never for production. The same folder and version always give the same
+hash.
+
+```powershell
+openmeaning release examples/finance-pilot/ontology --version 1 --out release.json
+```
+
 ## `export [dir] --format json|ossie [--out file] [--lang en]` / `import <file> [dir] --format json|ossie [--dialect d]`
 
 JSON is the whole ontology as one document and round-trips exactly. Ossie is Apache Ossie YAML for other tools;

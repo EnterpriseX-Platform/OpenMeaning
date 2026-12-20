@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Object types (`objects/<id>.yaml`) and named `sources:` in the manifest: business objects read from one of several
+  sources, with column, money and fact properties, sensitivity, authority, links (`match`, `via`, `viaFacts`,
+  inverses) and modeled actions. `validate` checks every reference.
+- `openmeaning release`: compiles the published object types into `openmeaning-release/0`, the JSON a runtime such
+  as PureMeaning loads (links in both directions, a name index in every language, a SHA-256 content hash).
+  `compileRelease`, `verifyRelease`, `releaseHash` and `canonicalJson` in `@open-meaning/core`. JSON Schemas
+  `spec/schema/object.json` and `spec/schema/release.json`.
+- `examples/finance-pilot`: invoices in an ERP and customers in a CRM, and the release they compile to.
+
 - DuckDB as a source (`--db file.duckdb`), through the optional `@duckdb/node-api`.
 - SQLite falls back to Node's built-in `node:sqlite` (Node 22.13+) when `better-sqlite3` is not installed, so a fresh
   clone works on Windows without a C++ toolchain. `OPENMEANING_SQLITE_DRIVER` chooses a driver.

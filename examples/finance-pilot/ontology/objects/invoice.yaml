@@ -1,0 +1,34 @@
+id: invoice
+label: { en: Invoice, th: ใบแจ้งหนี้ }
+description: { en: A bill sent to a customer, th: เอกสารเรียกเก็บเงินที่ส่งถึงลูกค้า }
+aliases: { en: [bill], th: [บิล] }
+storage: virtual
+source: erp
+table: invoices
+key: [invoice_id]
+freshnessSeconds: 300
+properties:
+  invoice_id: { column: invoice_id, label: { en: Invoice number, th: เลขที่ใบแจ้งหนี้ } }
+  amount:
+    money: { amount: amount, currency: currency_code }
+    label: { en: Amount, th: จำนวนเงิน }
+    sensitivity: confidential
+  due_date: { column: due_date, type: date, label: { en: Due date, th: วันครบกำหนด } }
+  status:
+    column: payment_status
+    values: [open, paid, overdue]
+    label: { en: Payment status, th: สถานะการชำระ }
+  customer_code: { column: customer_code, label: { en: Customer code, th: รหัสลูกค้า } }
+links:
+  - id: customer
+    to: customer
+    cardinality: many_to_one
+    match: { from: customer_code, to: customer_code }
+    label: { en: Billed customer, th: ลูกค้าที่ถูกเรียกเก็บ }
+    inverse: { id: invoices, label: { en: Invoices, th: ใบแจ้งหนี้ } }
+actions:
+  - id: request_review
+    label: { en: Request a review, th: ขอให้ตรวจสอบ }
+    executor: oneweb.finance.review
+    approval: required
+status: published

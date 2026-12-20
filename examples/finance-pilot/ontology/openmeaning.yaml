@@ -1,0 +1,12 @@
+# A fictional finance pilot: invoices in an ERP and customers in a CRM, read as one set of business objects.
+# There is no data here: sources are names a runtime resolves (EnterpriseX Connect, or a local connection).
+spec: openmeaning/1
+name: finance
+description:
+  en: Invoices and the customers they bill, across the ERP and the CRM
+  th: ใบแจ้งหนี้และลูกค้าที่ถูกเรียกเก็บเงิน จากระบบ ERP และ CRM
+languages: [en, th]
+dialect: postgres
+sources:
+  erp: { dialect: postgres, connection: erp-finance }
+  crm: { dialect: postgres, connection: crm-main }

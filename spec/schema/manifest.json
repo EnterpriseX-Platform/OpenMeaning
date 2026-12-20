@@ -42,6 +42,16 @@
         "other"
       ]
     },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/SourceDecl"
+      }
+    },
     "extensions": {
       "type": "object",
       "propertyNames": {
@@ -78,6 +88,42 @@
         }
       ],
       "description": "Text in one language, or a map of language tag to text: { en: Budget, th: งบประมาณ }"
+    },
+    "SourceDecl": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "default": "database",
+          "type": "string",
+          "enum": [
+            "database",
+            "documents"
+          ]
+        },
+        "dialect": {
+          "type": "string",
+          "enum": [
+            "postgres",
+            "mysql",
+            "sqlite",
+            "duckdb",
+            "snowflake",
+            "bigquery",
+            "other"
+          ]
+        },
+        "connection": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "connection"
+      ],
+      "additionalProperties": false
     }
   }
 }

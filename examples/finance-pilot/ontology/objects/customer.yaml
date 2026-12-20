@@ -1,0 +1,16 @@
+id: customer
+label: { en: Customer, th: ลูกค้า }
+aliases: { en: [client, account], th: [ผู้ซื้อ] }
+storage: virtual
+source: crm
+table: customers
+key: [customer_code]
+properties:
+  customer_code: { column: customer_code, label: { en: Customer code, th: รหัสลูกค้า } }
+  name: { column: name, label: { en: Name, th: ชื่อ }, sensitivity: confidential }
+  segment: { column: segment, label: { en: Segment, th: กลุ่มลูกค้า }, authority: ontology }
+  payment_terms_days:
+    fact: true
+    type: integer
+    label: { en: Payment terms (days), th: เงื่อนไขการชำระ (วัน) }
+status: published

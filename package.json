@@ -18,7 +18,7 @@
     "typecheck": "tsc -b packages/core packages/cli --noEmit false",
     "schema": "node scripts/write-json-schema.mjs",
     "example": "node examples/thai-budget/make-db.mjs",
-    "ci": "npm run build && npm run schema -- --check && npm run example && node examples/quickstart/make-db.mjs && npm test && node packages/cli/dist/index.js validate examples/thai-budget/ontology && node packages/cli/dist/index.js check examples/thai-budget/ontology --db examples/thai-budget/budget.db && node packages/cli/dist/index.js validate examples/quickstart/ontology && node packages/cli/dist/index.js check examples/quickstart/ontology --db examples/quickstart/sales.db",
+    "ci": "npm run build && npm run schema -- --check && npm run example && node examples/quickstart/make-db.mjs && npm test && node packages/cli/dist/index.js validate examples/thai-budget/ontology && node packages/cli/dist/index.js check examples/thai-budget/ontology --db examples/thai-budget/budget.db && node packages/cli/dist/index.js validate examples/quickstart/ontology && node packages/cli/dist/index.js check examples/quickstart/ontology --db examples/quickstart/sales.db && node packages/cli/dist/index.js validate examples/finance-pilot/ontology",
     "quickstart": "npm run build && node examples/quickstart/make-db.mjs && node packages/cli/dist/index.js validate examples/quickstart/ontology && node packages/cli/dist/index.js check examples/quickstart/ontology --db examples/quickstart/sales.db && node examples/quickstart/before-after.mjs",
     "demo": "node examples/quickstart/before-after.mjs",
     "om": "node packages/cli/dist/index.js"

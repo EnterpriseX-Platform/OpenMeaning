@@ -7,9 +7,9 @@ import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { parse as parseYaml } from "yaml";
-import { Ontology, fromOssie, toOssie, validateOntology, type DialectT, type Issue, type OntologyT } from "@open-meaning/core";
+import { Ontology, compileRelease, fromOssie, toOssie, validateOntology, type DialectT, type Issue, type OntologyT } from "@open-meaning/core";
 import { openDb, redact } from "./db/index.js";
-import { OntologyFileError, appendRelations, loadOntology, newManifest, toYaml, writeEntity, writeManifest, writeMetric, writeTable, MANIFEST_FILE } from "./files.js";
+import { OntologyFileError, appendRelations, loadOntology, newManifest, toYaml, writeEntity, writeManifest, writeMetric, writeObject, writeTable, MANIFEST_FILE } from "./files.js";
 import { draftOntology, offlineModel } from "./draft.js";
 import { checkOntology } from "./check.js";
 import { modelConfig, openAiCompatible } from "./model.js";
@@ -25,6 +25,7 @@ Usage
   openmeaning draft [dir]      --db <url> --offline                  no model: tables, keys and joins only
   openmeaning check [dir]      --db <url> [--strict] [--update-evidence]   prove it against the data
   openmeaning validate [dir]   offline checks: references, read-only SQL, languages
+  openmeaning release [dir]    --version <n> [--out file] [--include-drafts]   compile objects for a runtime
   openmeaning export [dir]     --format json|ossie [--out file] [--lang en]
   openmeaning import <file> [dir]   --format json|ossie [--dialect postgres]   files that exist are kept
   openmeaning mcp [dir]        [--db <url>] [--include-drafts]   serve it to agents over MCP (stdio)
@@ -98,7 +99,7 @@ async function main(argv: string[]): Promise<number> {
       if (values.json) out(JSON.stringify({ issues }, null, 2));
       else {
         printIssues(issues);
-        out(`${ontology.tables.length} tables, ${ontology.entities.length} entities, ${ontology.relations.length} relations, ${ontology.metrics.length} metrics: ${issues.filter((i) => i.level === "error").length} errors, ${issues.filter((i) => i.level === "warning").length} warnings.`);
+        out(`${ontology.tables.length} tables, ${ontology.entities.length} entities, ${ontology.relations.length} relations, ${ontology.metrics.length} metrics, ${ontology.objects.length} objects: ${issues.filter((i) => i.level === "error").length} errors, ${issues.filter((i) => i.level === "warning").length} warnings.`);
       }
       return issues.some((i) => i.level === "error") ? 1 : 0;
     }
@@ -216,6 +217,36 @@ async function main(argv: string[]): Promise<number> {
       }
     }
 
+    case "release": {
+      const { values, positionals } = parseArgs({
+        args: rest,
+        allowPositionals: true,
+        options: { version: { type: "string" }, out: { type: "string" }, "include-drafts": { type: "boolean" } },
+      });
+      if (values.version === undefined) throw new UsageError("say which version this release is: --version <n> (1, 2, …)");
+      const version = int(values.version, 1);
+      if (version < 1) throw new UsageError("--version starts at 1");
+      const dir = positionals[0] ?? "ontology";
+      const { ontology } = await loadOntology(dir);
+      const problems = validateOntology(ontology).filter((i) => i.level === "error");
+      if (problems.length) {
+        printIssues(problems);
+        err(`Not compiled: ${problems.length} errors. Run openmeaning validate ${dir}.`);
+        return 1;
+      }
+      if (ontology.objects.length === 0) throw new UsageError(`${dir} has no objects/ to compile`);
+      const { release, issues } = await compileRelease(ontology, { version, compiler: `@open-meaning/cli ${VERSION}`, includeDrafts: !!values["include-drafts"] });
+      if (!release) {
+        printIssues(issues);
+        return 1;
+      }
+      const body = JSON.stringify(release, null, 2) + "\n";
+      if (values.out) await fs.writeFile(values.out, body, "utf8");
+      else process.stdout.write(body);
+      err(`${values.out ? `Wrote ${values.out}: ` : ""}${release.namespace} version ${release.version}, ${release.objects.length} objects, ${release.links.length} links, ${release.hash}${values["include-drafts"] ? " (drafts included: not for production)" : ""}.`);
+      return 0;
+    }
+
     case "export": {
       const { values, positionals } = parseArgs({ args: rest, allowPositionals: true, options: { format: { type: "string" }, out: { type: "string" }, lang: { type: "string" } } });
       const { ontology } = await loadOntology(positionals[0] ?? "ontology");
@@ -247,12 +278,13 @@ async function main(argv: string[]): Promise<number> {
       } else r = fromOssie(parseYaml(body, { maxAliasCount: 100 }), values.dialect ? { dialect: values.dialect as DialectT } : {});
       for (const w of r.warnings) err(`! ${w}`);
       const o = r.ontology;
-      const { tables: _t, entities: _e, relations: _r, metrics: _m, ...manifest } = o;
+      const { tables: _t, entities: _e, relations: _r, metrics: _m, objects: _o, ...manifest } = o;
       await writeManifest(dir, manifest);
       let n = 0;
       for (const t of o.tables) if ((await writeTable(dir, t)) === "written") n++;
       for (const e of o.entities) if ((await writeEntity(dir, e)) === "written") n++;
       for (const m of o.metrics) if ((await writeMetric(dir, m)) === "written") n++;
+      for (const ob of o.objects) if ((await writeObject(dir, ob)) === "written") n++;
       n += await appendRelations(dir, o.relations);
       out(`${r.exact ? "Restored" : "Imported"} ${n} objects into ${dir}${r.exact ? "" : " as drafts"}; files that already existed were left as they are.${r.exact ? "" : " Run `openmeaning check` to see which hold on your data."}`);
       return 0;

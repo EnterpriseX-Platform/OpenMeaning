@@ -1,0 +1,13 @@
+name: invoices
+description: { en: Invoices issued to customers, th: ใบแจ้งหนี้ที่ออกให้ลูกค้า }
+grain: { en: One invoice, th: ใบแจ้งหนี้หนึ่งใบ }
+columns:
+  - { name: invoice_id, type: text }
+  - { name: customer_code, type: text }
+  - { name: amount, type: number, unit: currency }
+  - { name: currency_code, type: text }
+  - { name: due_date, type: date, time: true }
+  - name: payment_status
+    type: text
+    values: { open: { en: Open, th: ค้างชำระ }, paid: { en: Paid, th: ชำระแล้ว }, overdue: { en: Overdue, th: เกินกำหนด } }
+status: published

@@ -12,6 +12,7 @@ ontology/
   entities/<id>.yaml   one per business object
   metrics/<id>.yaml    one per governed figure
   relations.yaml       all joins, under `relations:`
+  objects/<id>.yaml    one per object type read from a named source (compiled by `openmeaning release`)
 ```
 
 The `name` or `id` inside a file identifies the object; file names do not matter. Unknown keys are errors, so a typo
@@ -26,6 +27,7 @@ The `name` or `id` inside a file identifies the object; file names do not matter
 | column | `name` | `type`, `meaning`, `unit`, `format`, `values`, `time`, `sensitivity` |
 | entity | `id`, `table`, `key` | `label`, `description`, `aliases`, `labelColumn` |
 | relation | `from`, `to` (each `{table, columns}`) | `cardinality`, `label`, `status` |
+| object | `id`, `label`, `source`, `table`, `key`, `properties` | `links`, `actions`, `storage`, `freshnessSeconds`, `aliases` |
 | metric | `id`, `sql`, `tables` | `label`, `definition`, `unit`, `currency`, `aliases`, `excludes`, `scope`, `target`, `direction` |
 
 **Text** is a string or a per-language map: `{ en: Revenue, th: รายได้ }`. Quote a value that contains a comma or a
@@ -77,6 +79,18 @@ relations:
 
 `check` requires at least 95% of the `from` values to be found on the `to` side and the `to` side to be unique.
 Many-to-many is not a relation: describe the bridge table and its two relations. `find_join_path` follows these.
+
+## Objects and sources
+
+Entities describe one database. **Object types** describe business objects a runtime reads live, possibly from
+several sources: invoices in the ERP, customers in the CRM, linked by a customer code. Declare the sources by name in
+the manifest (`sources: { erp: { dialect: postgres, connection: erp-finance } }`: a registration name, never a
+URL or password), then one file per object type. Each property reads a `column`, is `money` (amount plus currency,
+never a float) or is `fact: true` (known only from reviewed facts). Links `match` a property on each side, go `via`
+a link table, or exist only as facts (`viaFacts: true`). See [SPEC.md](../SPEC.md#object-type-objectsidyaml) and
+[examples/finance-pilot](../examples/finance-pilot).
+
+`openmeaning release` compiles them into one hashed JSON document for a runtime such as PureMeaning.
 
 ## Multiple languages
 

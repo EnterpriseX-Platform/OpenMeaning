@@ -26,6 +26,7 @@ ontology/
   entities/<id>.yaml        one per business entity
   metrics/<id>.yaml         one per governed metric
   relations.yaml            every relation, under `relations:`
+  objects/<id>.yaml         one per object type, read from a named source
 ```
 
 Only the manifest is required. File names other than the manifest and `relations.yaml` carry no meaning: the object
@@ -61,7 +62,8 @@ languages: [en, th]            # default [en]; the first is the default language
 dialect: sqlite                # postgres | mysql | sqlite | duckdb | snowflake | bigquery | other
 ```
 
-`dialect` is the SQL dialect metric queries are written in.
+`dialect` is the SQL dialect metric queries are written in. `sources` names the places object types are read
+from; see [Object type](#object-type-objectsidyaml).
 
 ## Table: `tables/<table>.yaml`
 
@@ -151,6 +153,77 @@ The query contract:
 - It returns exactly one row with a numeric column named `value`.
 - A percent is a fraction: `0.744` means 74.4%, and so is a percent `target`.
 - No parameters, `LIMIT` or `ORDER BY`. A figure per period or per segment is a separate metric, or a table.
+
+## Object type: `objects/<id>.yaml`
+
+An object type is a business object a runtime reads live from a named source: an invoice in the ERP, a customer in
+the CRM. Entities describe one database; object types can span several, and they are what `openmeaning release`
+compiles. Sources are declared in the manifest by name only:
+
+```yaml
+# openmeaning.yaml
+sources:                       # names and references, never credentials
+  erp: { dialect: postgres, connection: erp-finance }
+  crm: { dialect: postgres, connection: crm-main }
+```
+
+`connection` is a registration a runtime resolves (EnterpriseX Connect, or a local connection on a desktop); it may
+only hold letters, digits, `_`, `.` and `-`, so a URL or password cannot be written there. `kind` is `database`
+(default) or `documents`. A source name is part of every identity a runtime derives: treat it as permanent.
+
+```yaml
+id: invoice
+label: { en: Invoice, th: ใบแจ้งหนี้ }
+storage: virtual               # virtual (read live) | cached | replicated | native
+source: erp                    # a source in the manifest
+table: invoices                # described in tables/
+key: [invoice_id]              # properties that identify one object
+freshnessSeconds: 300          # how old a read may be before it is stale
+properties:
+  invoice_id:    { column: invoice_id }
+  amount:        { money: { amount: amount, currency: currency_code }, sensitivity: confidential }
+  status:        { column: payment_status, values: [open, paid, overdue] }
+  customer_code: { column: customer_code }
+  terms_days:    { fact: true, type: integer, authority: ontology }   # known only from reviewed facts
+links:
+  - id: customer
+    to: customer
+    cardinality: many_to_one   # many_to_one | one_to_one | one_to_many | many_to_many
+    match: { from: customer_code, to: customer_code }   # a property on each side
+    inverse: { id: invoices, label: { en: Invoices } }
+actions:                       # modeled only; a runtime runs them through an approved executor
+  - { id: request_review, executor: oneweb.finance.review, approval: required }
+status: published
+```
+
+| Key | Rule |
+|---|---|
+| `properties.*` | Exactly one of `column`, `money` or `fact: true`. Optional `type`, `label`, `aliases`, `values`. |
+| `money` | `amount` plus exactly one of `currency` (a column of ISO 4217 codes) or `currencyCode` (`THB`). Never a float. |
+| `sensitivity` | `public`, `internal` (default), `confidential` or `restricted`. |
+| `authority` | `source` (default): the live value wins over a reviewed fact. `ontology`: the reviewed fact wins. |
+| `key` | Properties that read a column. |
+| `links[]` | Exactly one of `match` (properties that read columns), `via: { table, from, to }` (a link table in the same source, for `many_to_many`) or `viaFacts: true` (edges exist only as reviewed facts). |
+| `inverse` | A name for the other direction; it must not clash with the target's own links or properties. |
+
+## Release: `openmeaning-release/0`
+
+`openmeaning release` compiles the published object types of one folder into one JSON document, the only thing a
+runtime such as PureMeaning loads. Its schema is [spec/schema/release.json](spec/schema/release.json). The compiler:
+
+- writes every text as a language map, and every alias list per language;
+- writes each link in each direction it can be followed: `<object>.<link>`, and its inverse with the cardinality
+  flipped, each naming the other as `inverse`;
+- builds `names`: every id, label and alias, normalized (Unicode NFC, lower case, single spaces), per language, to
+  the objects, properties (`invoice.amount`) and links it names. Ids are under the first language. A name can name
+  several things;
+- keeps only the sources the objects use, and only `published` objects (`--include-drafts` for a preview);
+- hashes it: SHA-256 of the canonical JSON without `hash` (keys sorted by their UTF-8 bytes, no whitespace),
+  written `sha256:<hex>`. The same folder, version and compiler always give the same hash.
+
+Field names in a release are `snake_case`. A runtime rejects fields it does not know, so a new optional field is a
+new compiler and a regenerated runtime, never a silent difference. A change that alters an existing field is
+`openmeaning-release/1`.
 
 ## Evidence
 

@@ -6,7 +6,7 @@
 import { readOnlySqlProblem, tablesNamedIn } from "./sqlGuard.js";
 import { textLanguages } from "./text.js";
 import { fanoutProblems } from "./fanout.js";
-import { relationId, type OntologyT, type StatusT, type TableT, type TextT } from "./schema.js";
+import { relationId, type ObjectPropertyT, type ObjectTypeT, type OntologyT, type StatusT, type TableT, type TextT } from "./schema.js";
 
 export type Issue = { level: "error" | "warning"; code: string; path: string; message: string };
 
@@ -97,11 +97,18 @@ export function validateOntology(o: OntologyT): Issue[] {
     if (m.status === "published" && !m.definition) warn("no_definition", path, "a published metric should say what it is (definition)");
   }
 
+  validateObjects(o, table, hasColumn, err, warn);
+
   // Published text in every declared language; text only in declared languages.
   const textChecks: Array<[string, StatusT, Array<TextT | undefined>]> = [
     ...o.tables.map((t): [string, StatusT, Array<TextT | undefined>] => [`tables/${t.name}`, t.status, [t.description, ...t.columns.map((c) => c.meaning)]]),
     ...o.entities.map((e): [string, StatusT, Array<TextT | undefined>] => [`entities/${e.id}`, e.status, [e.label, e.description]]),
     ...o.metrics.map((m): [string, StatusT, Array<TextT | undefined>] => [`metrics/${m.id}`, m.status, [m.label, m.definition, m.scope]]),
+    ...o.objects.map((ob): [string, StatusT, Array<TextT | undefined>] => [
+      `objects/${ob.id}`,
+      ob.status,
+      [ob.label, ob.description, ...Object.values(ob.properties).map((p) => p.label), ...ob.links.flatMap((l) => [l.label, l.inverse?.label]), ...ob.actions.map((a) => a.label)],
+    ]),
   ];
   for (const [path, status, texts] of textChecks) {
     const missing = new Set<string>();
@@ -125,4 +132,110 @@ export function validateOntology(o: OntologyT): Issue[] {
   }
 
   return issues.sort((a, b) => (a.level === b.level ? a.path.localeCompare(b.path) : a.level === "error" ? -1 : 1));
+}
+
+/** Which of column, money and fact a property uses; anything but exactly one is an error. */
+export function propertyKind(p: ObjectPropertyT): "column" | "money" | "fact" | undefined {
+  const kinds = [p.column !== undefined && "column", p.money !== undefined && "money", p.fact === true && "fact"].filter(Boolean);
+  return kinds.length === 1 ? (kinds[0] as "column" | "money" | "fact") : undefined;
+}
+
+type Report = (code: string, path: string, message: string) => void;
+
+function validateObjects(
+  o: OntologyT,
+  table: (name: string) => TableT | undefined,
+  hasColumn: (t: TableT, col: string) => boolean,
+  err: Report,
+  warn: Report,
+): void {
+  const sources = o.sources ?? {};
+  const objects = new Map<string, ObjectTypeT>();
+  for (const ob of o.objects) {
+    if (objects.has(ob.id)) err("duplicate_object", `objects/${ob.id}`, `object "${ob.id}" is defined twice`);
+    objects.set(ob.id, ob);
+  }
+
+  for (const ob of o.objects) {
+    const path = `objects/${ob.id}`;
+    const src = sources[ob.source];
+    if (!src) err("unknown_source", path, `source "${ob.source}" is not declared under sources: in openmeaning.yaml`);
+    else if (src.kind !== "database") err("source_kind", path, `source "${ob.source}" holds documents; an object type reads a database`);
+    const t = table(ob.table);
+    if (!t) err("unknown_table", path, `table "${ob.table}" is not described in tables/`);
+    else if (ob.status === "published" && t.status !== "published") warn("published_on_unpublished", path, `published, but its table "${t.name}" is ${t.status}`);
+    const col = (c: string, what: string) => {
+      if (t && !hasColumn(t, c)) err("unknown_column", path, `${what} "${c}" is not a column of "${t.name}"`);
+    };
+
+    for (const [name, p] of Object.entries(ob.properties)) {
+      const kind = propertyKind(p);
+      if (!kind) {
+        err("property_kind", path, `property "${name}" needs exactly one of column, money or fact: true`);
+        continue;
+      }
+      if (kind === "column") col(p.column!, `property "${name}" reads`);
+      if (kind === "money") {
+        col(p.money!.amount, `property "${name}" reads its amount from`);
+        if ((p.money!.currency === undefined) === (p.money!.currencyCode === undefined)) {
+          err("money_currency", path, `money property "${name}" needs exactly one of currency (a column) or currencyCode (THB)`);
+        } else if (p.money!.currency) col(p.money!.currency, `property "${name}" reads its currency from`);
+      }
+      if (kind === "fact" && !p.type) err("fact_type", path, `fact property "${name}" needs a type`);
+    }
+    for (const k of ob.key) {
+      const p = ob.properties[k];
+      if (!p) err("unknown_property", path, `key "${k}" is not one of its properties`);
+      else if (propertyKind(p) !== "column") err("key_kind", path, `key "${k}" must read a column`);
+    }
+
+    const linkIds = new Set<string>();
+    for (const l of ob.links) {
+      const lp = `${path}/links/${l.id}`;
+      if (linkIds.has(l.id)) err("duplicate_link", lp, `link "${l.id}" is listed twice`);
+      linkIds.add(l.id);
+      if (ob.properties[l.id]) err("link_name", lp, `"${l.id}" is both a property and a link`);
+      const target = objects.get(l.to);
+      if (!target) {
+        err("unknown_object", lp, `links to "${l.to}", which is not in objects/`);
+        continue;
+      }
+      if (ob.status === "published" && target.status !== "published") warn("published_on_unpublished", lp, `published, but it links to "${l.to}", which is ${target.status}`);
+      const ways = [l.match && "match", l.via && "via", l.viaFacts && "viaFacts"].filter(Boolean);
+      if (ways.length !== 1) {
+        err("link_kind", lp, "needs exactly one of match, via or viaFacts: true");
+        continue;
+      }
+      if (l.match) {
+        const from = ob.properties[l.match.from];
+        const to = target.properties[l.match.to];
+        if (!from) err("unknown_property", lp, `matches on "${l.match.from}", which is not a property of "${ob.id}"`);
+        else if (propertyKind(from) !== "column") err("match_kind", lp, `matches on "${l.match.from}", which does not read a column`);
+        if (!to) err("unknown_property", lp, `matches on "${l.match.to}", which is not a property of "${target.id}"`);
+        else if (propertyKind(to) !== "column") err("match_kind", lp, `matches on "${l.match.to}", which does not read a column`);
+        if (l.cardinality === "many_to_many") err("link_cardinality", lp, "a many-to-many link goes through a link table: use via");
+      }
+      if (l.via) {
+        if (l.cardinality !== "many_to_many") err("link_cardinality", lp, "via is for many-to-many links");
+        if (target.source !== ob.source) err("via_source", lp, `"${ob.id}" and "${target.id}" are in different sources; a link table must be in the same one`);
+        if (ob.key.length !== 1 || target.key.length !== 1) err("via_key", lp, "via needs a one-property key on both sides");
+        const vt = table(l.via.table);
+        if (!vt) err("unknown_table", lp, `table "${l.via.table}" is not described in tables/`);
+        else for (const c of [l.via.from, l.via.to]) if (!hasColumn(vt, c)) err("unknown_column", lp, `"${c}" is not a column of "${vt.name}"`);
+      }
+      if (l.inverse) {
+        if (target.links.some((x) => x.id === l.inverse!.id) || target.properties[l.inverse.id]) {
+          err("inverse_name", lp, `its inverse "${l.inverse.id}" is already a link or property of "${target.id}"`);
+        }
+        const twice = o.objects.flatMap((x) => x.links.filter((y) => y.to === l.to && y.inverse?.id === l.inverse!.id && !(x === ob && y === l)));
+        if (twice.length) err("inverse_name", lp, `another link already names its inverse "${l.inverse.id}" on "${target.id}"`);
+      }
+    }
+
+    const actionIds = new Set<string>();
+    for (const a of ob.actions) {
+      if (actionIds.has(a.id)) err("duplicate_action", `${path}/actions/${a.id}`, `action "${a.id}" is listed twice`);
+      actionIds.add(a.id);
+    }
+  }
 }

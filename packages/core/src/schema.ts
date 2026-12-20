@@ -9,6 +9,8 @@
  *   entities   the business objects those tables hold (a budget request, an agency), with their key
  *   relations  how tables join, with the evidence that the join holds on the data
  *   metrics    governed figures: one SQL query, one row, a column named `value`
+ *   objects    business object types read live from a named source, with typed properties, links and actions;
+ *              what `openmeaning release` compiles for a runtime such as PureMeaning
  *
  * Every object has a status (draft, published, deprecated). A tool may propose drafts;
  * only a person publishes. Text can be one string or the same text in several languages.
@@ -194,6 +196,21 @@ export const Metric = z
 
 export const Dialect = z.enum(["postgres", "mysql", "sqlite", "duckdb", "snowflake", "bigquery", "other"]);
 
+/**
+ * A place objects are read from, by name. Names and references only, never credentials: `connection` is a
+ * registration a runtime resolves (an EnterpriseX Connect registration, or a local connection on a desktop).
+ * The name is part of every canonical identity a runtime derives, so treat it as permanent.
+ */
+export const SourceDecl = z
+  .object({
+    kind: z.enum(["database", "documents"]).default("database"),
+    dialect: Dialect.optional(),
+    connection: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/, "a registration name: letters, digits, _ . -; never a URL or a password"),
+    description: Text.optional(),
+  })
+  .strict()
+  .meta({ id: "SourceDecl" });
+
 /** The manifest file (openmeaning.yaml): what the ontology is about and in which languages. */
 export const Manifest = z
   .object({
@@ -204,6 +221,95 @@ export const Manifest = z
     languages: z.array(Lang).min(1).max(20).default(["en"]),
     /** The SQL dialect metric queries are written in. */
     dialect: Dialect.default("other"),
+    /** Named places objects are read from: `{ erp: { dialect: postgres, connection: erp-finance } }`. */
+    sources: z.record(Id, SourceDecl).optional(),
+    extensions: Extensions.optional(),
+  })
+  .strict();
+
+/** How carefully a value is handled. Access grants can name a level instead of listing properties. */
+export const Sensitivity = z.enum(["public", "internal", "confidential", "restricted"]);
+
+/**
+ * One property of an object type. Exactly one of `column` (read from the source), `money` (a decimal amount plus
+ * its currency, never a float) or `fact: true` (known only from reviewed facts, so it needs a `type`).
+ */
+export const ObjectProperty = z
+  .object({
+    column: ColumnName.optional(),
+    money: z
+      .object({
+        amount: ColumnName,
+        /** The column holding an ISO 4217 code, when each row has its own currency. */
+        currency: ColumnName.optional(),
+        /** The one currency every row is in, when there is no currency column. */
+        currencyCode: z.string().regex(/^[A-Z]{3}$/).optional(),
+      })
+      .strict()
+      .optional(),
+    fact: z.literal(true).optional(),
+    type: ColumnType.optional(),
+    label: Text.optional(),
+    aliases: Aliases.optional(),
+    /** The values a code may take, when the source uses a closed set. */
+    values: z.array(z.string().max(200)).max(500).optional(),
+    sensitivity: Sensitivity.default("internal"),
+    /** Who wins when a verified fact and the source disagree: the source (default), or the fact. */
+    authority: z.enum(["source", "ontology"]).default("source"),
+  })
+  .strict();
+
+/**
+ * A link from this object type to another. Exactly one of: `match` (a property on each side whose values are equal),
+ * `via` (a link table in the same source, for many-to-many) or `viaFacts: true` (edges exist only as reviewed facts).
+ */
+export const ObjectLink = z
+  .object({
+    id: Id,
+    to: Id,
+    label: Text.optional(),
+    aliases: Aliases.optional(),
+    cardinality: z.enum(["many_to_one", "one_to_one", "one_to_many", "many_to_many"]).default("many_to_one"),
+    match: z.object({ from: Id, to: Id }).strict().optional(),
+    via: z.object({ table: TableName, from: ColumnName, to: ColumnName }).strict().optional(),
+    viaFacts: z.literal(true).optional(),
+    /** A name for going the other way; the release then holds both directions. */
+    inverse: z.object({ id: Id, label: Text.optional(), aliases: Aliases.optional() }).strict().optional(),
+  })
+  .strict();
+
+/** Something that can be done to an object. Modeled only: a runtime lists it, and runs it through an approved executor. */
+export const ObjectAction = z
+  .object({
+    id: Id,
+    label: Text.optional(),
+    /** A logical capability, resolved by an administrator's registration in the runtime. */
+    executor: z.string().regex(/^[a-z][a-z0-9_.-]{0,127}$/),
+    approval: z.enum(["required", "none"]).default("required"),
+  })
+  .strict();
+
+/** An object type: a business object read from a named source, with its key, properties, links and actions. */
+export const ObjectType = z
+  .object({
+    id: Id,
+    label: Text,
+    description: Text.optional(),
+    aliases: Aliases.optional(),
+    /** virtual: read live from the source on every request. The others are for runtimes that keep copies. */
+    storage: z.enum(["virtual", "cached", "replicated", "native"]).default("virtual"),
+    /** A source named in openmeaning.yaml. */
+    source: Id,
+    /** The table one row of which is one object; described in tables/. */
+    table: TableName,
+    /** The properties that identify one object. */
+    key: z.array(Id).min(1).max(8),
+    /** How old a read may be before a runtime marks it stale. */
+    freshnessSeconds: z.number().int().positive().max(31_536_000).optional(),
+    properties: z.record(Id, ObjectProperty),
+    links: z.array(ObjectLink).max(100).default([]),
+    actions: z.array(ObjectAction).max(50).default([]),
+    status: Status.default("draft"),
     extensions: Extensions.optional(),
   })
   .strict();
@@ -214,6 +320,7 @@ export const Ontology = Manifest.extend({
   entities: z.array(Entity).default([]),
   relations: z.array(Relation).default([]),
   metrics: z.array(Metric).default([]),
+  objects: z.array(ObjectType).default([]),
 }).strict();
 
 export type LangT = z.infer<typeof Lang>;
@@ -231,6 +338,12 @@ export type RelationT = z.infer<typeof Relation>;
 export type MetricT = z.infer<typeof Metric>;
 export type ManifestT = z.infer<typeof Manifest>;
 export type OntologyT = z.infer<typeof Ontology>;
+export type SourceDeclT = z.infer<typeof SourceDecl>;
+export type SensitivityT = z.infer<typeof Sensitivity>;
+export type ObjectPropertyT = z.infer<typeof ObjectProperty>;
+export type ObjectLinkT = z.infer<typeof ObjectLink>;
+export type ObjectActionT = z.infer<typeof ObjectAction>;
+export type ObjectTypeT = z.infer<typeof ObjectType>;
 export type KeyEvidenceT = z.infer<typeof KeyEvidence>;
 export type RelationEvidenceT = z.infer<typeof RelationEvidence>;
 export type MetricEvidenceT = z.infer<typeof MetricEvidence>;

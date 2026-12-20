@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { Entity, Manifest, Metric, Ontology, Relation, SPEC_VERSION, Table } from "../packages/core/dist/index.js";
+import { Entity, Manifest, Metric, ObjectType, Ontology, Relation, Release, RELEASE_SPEC, SPEC_VERSION, Table } from "../packages/core/dist/index.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "spec", "schema");
@@ -19,19 +19,21 @@ const kinds = {
   table: [Table, "tables/<table>.yaml: what a table and each of its columns mean"],
   entity: [Entity, "entities/<id>.yaml: a business object, the table that holds it and its key"],
   metric: [Metric, "metrics/<id>.yaml: a governed figure and the read-only SQL that computes it"],
+  object: [ObjectType, "objects/<id>.yaml: an object type read from a named source, with its key, properties, links and actions"],
   relations: [z.object({ relations: z.array(Relation).default([]) }).strict(), "relations.yaml: how tables join"],
   ontology: [Ontology, "The whole ontology in one document, as `openmeaning export --format json` writes it"],
+  release: [Release, "The release `openmeaning release` compiles: what a runtime such as PureMeaning loads", RELEASE_SPEC, "output"],
 };
 
 const check = process.argv.includes("--check");
 const stale = [];
 mkdirSync(outDir, { recursive: true });
-for (const [name, [schema, description]] of Object.entries(kinds)) {
+for (const [name, [schema, description, spec = SPEC_VERSION, io = "input"]] of Object.entries(kinds)) {
   const json = {
     $id: `${BASE}${name}.json`,
-    title: `${SPEC_VERSION} ${name}`,
+    title: spec === SPEC_VERSION ? `${spec} ${name}` : spec,
     description,
-    ...z.toJSONSchema(schema, { io: "input", target: "draft-2020-12" }),
+    ...z.toJSONSchema(schema, { io, target: "draft-2020-12" }),
   };
   const body = JSON.stringify(json, null, 2) + "\n";
   const file = path.join(outDir, `${name}.json`);

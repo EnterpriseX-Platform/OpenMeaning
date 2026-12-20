@@ -42,6 +42,16 @@
         "other"
       ]
     },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/SourceDecl"
+      }
+    },
     "extensions": {
       "type": "object",
       "propertyNames": {
@@ -589,6 +599,316 @@
         ],
         "additionalProperties": false
       }
+    },
+    "objects": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "label": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": {
+            "$ref": "#/$defs/Text"
+          },
+          "aliases": {
+            "$ref": "#/$defs/Aliases"
+          },
+          "storage": {
+            "default": "virtual",
+            "type": "string",
+            "enum": [
+              "virtual",
+              "cached",
+              "replicated",
+              "native"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "key": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            }
+          },
+          "freshnessSeconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 31536000
+          },
+          "properties": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "money": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "currencyCode": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  },
+                  "required": [
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                },
+                "fact": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "integer",
+                    "number",
+                    "boolean",
+                    "date",
+                    "datetime",
+                    "unknown"
+                  ]
+                },
+                "label": {
+                  "$ref": "#/$defs/Text"
+                },
+                "aliases": {
+                  "$ref": "#/$defs/Aliases"
+                },
+                "values": {
+                  "maxItems": 500,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "sensitivity": {
+                  "default": "internal",
+                  "type": "string",
+                  "enum": [
+                    "public",
+                    "internal",
+                    "confidential",
+                    "restricted"
+                  ]
+                },
+                "authority": {
+                  "default": "source",
+                  "type": "string",
+                  "enum": [
+                    "source",
+                    "ontology"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "default": [],
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                },
+                "label": {
+                  "$ref": "#/$defs/Text"
+                },
+                "aliases": {
+                  "$ref": "#/$defs/Aliases"
+                },
+                "cardinality": {
+                  "default": "many_to_one",
+                  "type": "string",
+                  "enum": [
+                    "many_to_one",
+                    "one_to_one",
+                    "one_to_many",
+                    "many_to_many"
+                  ]
+                },
+                "match": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                "via": {
+                  "type": "object",
+                  "properties": {
+                    "table": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "required": [
+                    "table",
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                "viaFacts": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "inverse": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
+                    "label": {
+                      "$ref": "#/$defs/Text"
+                    },
+                    "aliases": {
+                      "$ref": "#/$defs/Aliases"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "default": [],
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                },
+                "label": {
+                  "$ref": "#/$defs/Text"
+                },
+                "executor": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_.-]{0,127}$"
+                },
+                "approval": {
+                  "default": "required",
+                  "type": "string",
+                  "enum": [
+                    "required",
+                    "none"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "executor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "status": {
+            "default": "draft",
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "deprecated"
+            ]
+          },
+          "extensions": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "source",
+          "table",
+          "key",
+          "properties"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -618,6 +938,42 @@
         }
       ],
       "description": "Text in one language, or a map of language tag to text: { en: Budget, th: งบประมาณ }"
+    },
+    "SourceDecl": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "default": "database",
+          "type": "string",
+          "enum": [
+            "database",
+            "documents"
+          ]
+        },
+        "dialect": {
+          "type": "string",
+          "enum": [
+            "postgres",
+            "mysql",
+            "sqlite",
+            "duckdb",
+            "snowflake",
+            "bigquery",
+            "other"
+          ]
+        },
+        "connection": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "connection"
+      ],
+      "additionalProperties": false
     },
     "Aliases": {
       "anyOf": [

@@ -86,6 +86,9 @@ served published definitions only. (Once the packages are on npm, `npx @open-mea
   `pg_sleep`, `dblink`, `read_csv`, ...) and then runs on a read-only connection. Connect as a read-only database user anyway.
 - **Thai and English labels** on everything; questions in Thai match without word spaces. See [below](#thai-and-multi-language).
 - **PostgreSQL, SQLite and DuckDB** sources.
+- **Object types and releases.** `objects/` describes business objects across several named sources (an invoice in
+  the ERP, its customer in the CRM); `openmeaning release` compiles them into one hashed JSON document a runtime such
+  as PureMeaning loads. See [examples/finance-pilot](examples/finance-pilot).
 - **Ossie import/export.** `export --format ossie` for other tools that read Apache Ossie; imports arrive as drafts to `check`.
 - **Library.** `@open-meaning/core` is pure (zod only; no database, model or file system) so it runs in a browser,
   server or edge function; `@open-meaning/cli` adds adapters, files, draft, check and MCP.
@@ -178,7 +181,8 @@ npm run om -- check examples/thai-budget/ontology --db examples/thai-budget/budg
 - **Not on npm yet.** For now, clone and `npm run om --`.
 - Sources: PostgreSQL, SQLite, DuckDB. MySQL, Snowflake and BigQuery are not supported yet (the format and the SQL
   guard already know their dialects).
-- **One database per ontology.** Objects that span several databases are only a proposal, not part of the format.
+- **`check` reads one database.** Object types can span several sources, but `check` does not prove their keys and
+  links on the data yet; `validate` checks their references.
 - MCP over stdio only. No review UI: the review is your pull request. No query generation (see above).
 - Young project: expect rough edges, and the format is `openmeaning/1`; changes that alter meaning will get `/2` with a converter.
 

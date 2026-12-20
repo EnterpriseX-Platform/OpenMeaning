@@ -14,3 +14,4 @@ export * from "./joinPath.js";
 export * from "./fanout.js";
 export * from "./validate.js";
 export * from "./ossie.js";
+export * from "./release.js";

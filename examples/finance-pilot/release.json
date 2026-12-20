@@ -1,0 +1,436 @@
+{
+  "spec": "openmeaning-release/0",
+  "namespace": "finance",
+  "version": 1,
+  "hash": "sha256:51bd46d7c92369137f4391b0e8df6acfef026801cec6c8d51d2d491ed003d7d2",
+  "compiler": "@open-meaning/cli 0.1.0",
+  "languages": [
+    "en",
+    "th"
+  ],
+  "sources": {
+    "crm": {
+      "kind": "database",
+      "dialect": "postgres",
+      "connection": "crm-main"
+    },
+    "erp": {
+      "kind": "database",
+      "dialect": "postgres",
+      "connection": "erp-finance"
+    }
+  },
+  "objects": [
+    {
+      "id": "customer",
+      "label": {
+        "en": "Customer",
+        "th": "ลูกค้า"
+      },
+      "aliases": {
+        "en": [
+          "client",
+          "account"
+        ],
+        "th": [
+          "ผู้ซื้อ"
+        ]
+      },
+      "storage": "virtual",
+      "source": "crm",
+      "entity": "customers",
+      "key": [
+        "customer_code"
+      ],
+      "properties": {
+        "customer_code": {
+          "column": "customer_code",
+          "label": {
+            "en": "Customer code",
+            "th": "รหัสลูกค้า"
+          },
+          "sensitivity": "internal",
+          "authority": "source"
+        },
+        "name": {
+          "column": "name",
+          "label": {
+            "en": "Name",
+            "th": "ชื่อ"
+          },
+          "sensitivity": "confidential",
+          "authority": "source"
+        },
+        "payment_terms_days": {
+          "fact": true,
+          "type": "integer",
+          "label": {
+            "en": "Payment terms (days)",
+            "th": "เงื่อนไขการชำระ (วัน)"
+          },
+          "sensitivity": "internal",
+          "authority": "source"
+        },
+        "segment": {
+          "column": "segment",
+          "label": {
+            "en": "Segment",
+            "th": "กลุ่มลูกค้า"
+          },
+          "sensitivity": "internal",
+          "authority": "ontology"
+        }
+      },
+      "actions": []
+    },
+    {
+      "id": "invoice",
+      "label": {
+        "en": "Invoice",
+        "th": "ใบแจ้งหนี้"
+      },
+      "description": {
+        "en": "A bill sent to a customer",
+        "th": "เอกสารเรียกเก็บเงินที่ส่งถึงลูกค้า"
+      },
+      "aliases": {
+        "en": [
+          "bill"
+        ],
+        "th": [
+          "บิล"
+        ]
+      },
+      "storage": "virtual",
+      "source": "erp",
+      "entity": "invoices",
+      "key": [
+        "invoice_id"
+      ],
+      "properties": {
+        "amount": {
+          "money": {
+            "amount": "amount",
+            "currency": "currency_code"
+          },
+          "label": {
+            "en": "Amount",
+            "th": "จำนวนเงิน"
+          },
+          "sensitivity": "confidential",
+          "authority": "source"
+        },
+        "customer_code": {
+          "column": "customer_code",
+          "label": {
+            "en": "Customer code",
+            "th": "รหัสลูกค้า"
+          },
+          "sensitivity": "internal",
+          "authority": "source"
+        },
+        "due_date": {
+          "column": "due_date",
+          "type": "date",
+          "label": {
+            "en": "Due date",
+            "th": "วันครบกำหนด"
+          },
+          "sensitivity": "internal",
+          "authority": "source"
+        },
+        "invoice_id": {
+          "column": "invoice_id",
+          "label": {
+            "en": "Invoice number",
+            "th": "เลขที่ใบแจ้งหนี้"
+          },
+          "sensitivity": "internal",
+          "authority": "source"
+        },
+        "status": {
+          "column": "payment_status",
+          "label": {
+            "en": "Payment status",
+            "th": "สถานะการชำระ"
+          },
+          "values": [
+            "open",
+            "paid",
+            "overdue"
+          ],
+          "sensitivity": "internal",
+          "authority": "source"
+        }
+      },
+      "freshness_seconds": 300,
+      "actions": [
+        {
+          "id": "request_review",
+          "label": {
+            "en": "Request a review",
+            "th": "ขอให้ตรวจสอบ"
+          },
+          "executor": "oneweb.finance.review",
+          "approval": "required"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "customer.invoices",
+      "from": "customer",
+      "to": "invoice",
+      "label": {
+        "en": "Invoices",
+        "th": "ใบแจ้งหนี้"
+      },
+      "cardinality": "one_to_many",
+      "match": {
+        "from": "customer_code",
+        "to": "customer_code"
+      },
+      "inverse": "invoice.customer"
+    },
+    {
+      "id": "invoice.customer",
+      "from": "invoice",
+      "to": "customer",
+      "label": {
+        "en": "Billed customer",
+        "th": "ลูกค้าที่ถูกเรียกเก็บ"
+      },
+      "cardinality": "many_to_one",
+      "match": {
+        "from": "customer_code",
+        "to": "customer_code"
+      },
+      "inverse": "customer.invoices"
+    }
+  ],
+  "names": {
+    "en": {
+      "account": [
+        {
+          "kind": "object",
+          "id": "customer"
+        }
+      ],
+      "amount": [
+        {
+          "kind": "property",
+          "id": "invoice.amount"
+        }
+      ],
+      "bill": [
+        {
+          "kind": "object",
+          "id": "invoice"
+        }
+      ],
+      "billed customer": [
+        {
+          "kind": "link",
+          "id": "invoice.customer"
+        }
+      ],
+      "client": [
+        {
+          "kind": "object",
+          "id": "customer"
+        }
+      ],
+      "customer": [
+        {
+          "kind": "link",
+          "id": "invoice.customer"
+        },
+        {
+          "kind": "object",
+          "id": "customer"
+        }
+      ],
+      "customer code": [
+        {
+          "kind": "property",
+          "id": "customer.customer_code"
+        },
+        {
+          "kind": "property",
+          "id": "invoice.customer_code"
+        }
+      ],
+      "customer_code": [
+        {
+          "kind": "property",
+          "id": "customer.customer_code"
+        },
+        {
+          "kind": "property",
+          "id": "invoice.customer_code"
+        }
+      ],
+      "due date": [
+        {
+          "kind": "property",
+          "id": "invoice.due_date"
+        }
+      ],
+      "due_date": [
+        {
+          "kind": "property",
+          "id": "invoice.due_date"
+        }
+      ],
+      "invoice": [
+        {
+          "kind": "object",
+          "id": "invoice"
+        }
+      ],
+      "invoice number": [
+        {
+          "kind": "property",
+          "id": "invoice.invoice_id"
+        }
+      ],
+      "invoice_id": [
+        {
+          "kind": "property",
+          "id": "invoice.invoice_id"
+        }
+      ],
+      "invoices": [
+        {
+          "kind": "link",
+          "id": "customer.invoices"
+        }
+      ],
+      "name": [
+        {
+          "kind": "property",
+          "id": "customer.name"
+        }
+      ],
+      "payment status": [
+        {
+          "kind": "property",
+          "id": "invoice.status"
+        }
+      ],
+      "payment terms (days)": [
+        {
+          "kind": "property",
+          "id": "customer.payment_terms_days"
+        }
+      ],
+      "payment_terms_days": [
+        {
+          "kind": "property",
+          "id": "customer.payment_terms_days"
+        }
+      ],
+      "segment": [
+        {
+          "kind": "property",
+          "id": "customer.segment"
+        }
+      ],
+      "status": [
+        {
+          "kind": "property",
+          "id": "invoice.status"
+        }
+      ]
+    },
+    "th": {
+      "กลุ่มลูกค้า": [
+        {
+          "kind": "property",
+          "id": "customer.segment"
+        }
+      ],
+      "จำนวนเงิน": [
+        {
+          "kind": "property",
+          "id": "invoice.amount"
+        }
+      ],
+      "ชื่อ": [
+        {
+          "kind": "property",
+          "id": "customer.name"
+        }
+      ],
+      "บิล": [
+        {
+          "kind": "object",
+          "id": "invoice"
+        }
+      ],
+      "ผู้ซื้อ": [
+        {
+          "kind": "object",
+          "id": "customer"
+        }
+      ],
+      "รหัสลูกค้า": [
+        {
+          "kind": "property",
+          "id": "customer.customer_code"
+        },
+        {
+          "kind": "property",
+          "id": "invoice.customer_code"
+        }
+      ],
+      "ลูกค้า": [
+        {
+          "kind": "object",
+          "id": "customer"
+        }
+      ],
+      "ลูกค้าที่ถูกเรียกเก็บ": [
+        {
+          "kind": "link",
+          "id": "invoice.customer"
+        }
+      ],
+      "วันครบกำหนด": [
+        {
+          "kind": "property",
+          "id": "invoice.due_date"
+        }
+      ],
+      "สถานะการชำระ": [
+        {
+          "kind": "property",
+          "id": "invoice.status"
+        }
+      ],
+      "เงื่อนไขการชำระ (วัน)": [
+        {
+          "kind": "property",
+          "id": "customer.payment_terms_days"
+        }
+      ],
+      "เลขที่ใบแจ้งหนี้": [
+        {
+          "kind": "property",
+          "id": "invoice.invoice_id"
+        }
+      ],
+      "ใบแจ้งหนี้": [
+        {
+          "kind": "link",
+          "id": "customer.invoices"
+        },
+        {
+          "kind": "object",
+          "id": "invoice"
+        }
+      ]
+    }
+  }
+}
