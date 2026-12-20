@@ -34,7 +34,7 @@ import {
   type RelationT,
   type TableT,
   type TextT,
-} from "@openmeaning/core";
+} from "@open-meaning/core";
 import type { Db, TableInfo } from "./db/index.js";
 import type { Generate } from "./model.js";
 import { profileTable, type TableProfile } from "./profile.js";

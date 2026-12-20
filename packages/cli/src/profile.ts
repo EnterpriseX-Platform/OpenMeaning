@@ -3,7 +3,7 @@
  * range, and the most common values of a low-cardinality column (the codes). A column whose name says it holds
  * personal or secret data never has a value sent; `samples: 0` sends no values at all.
  */
-import { columnProfileSql, topValuesSql } from "@openmeaning/core";
+import { columnProfileSql, topValuesSql } from "@open-meaning/core";
 import type { Db, TableInfo } from "./db/index.js";
 
 export type ColumnProfile = {

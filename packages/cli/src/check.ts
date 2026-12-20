@@ -17,7 +17,7 @@ import {
   type Issue,
   type OntologyT,
   type StatusT,
-} from "@openmeaning/core";
+} from "@open-meaning/core";
 import type { Db } from "./db/index.js";
 import { setEvidence, setRelationEvidence, type Located } from "./files.js";
 

@@ -7,7 +7,7 @@ import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { parse as parseYaml } from "yaml";
-import { Ontology, fromOssie, toOssie, validateOntology, type DialectT, type Issue, type OntologyT } from "@openmeaning/core";
+import { Ontology, fromOssie, toOssie, validateOntology, type DialectT, type Issue, type OntologyT } from "@open-meaning/core";
 import { openDb, redact } from "./db/index.js";
 import { OntologyFileError, appendRelations, loadOntology, newManifest, toYaml, writeEntity, writeManifest, writeMetric, writeTable, MANIFEST_FILE } from "./files.js";
 import { draftOntology, offlineModel } from "./draft.js";

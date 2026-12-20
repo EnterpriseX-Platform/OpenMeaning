@@ -68,7 +68,7 @@ npm run om -- mcp ontology --db postgres://readonly@host/db
 
 `--offline` writes a structural skeleton as drafts. Add `--model` (below) for descriptions, code meanings and
 proposed metrics. Either way, a person edits it and sets `status: published` on what they vouch for; agents are
-served published definitions only. (Once the packages are on npm, `npx @openmeaning/cli ...` replaces `npm run om --`.)
+served published definitions only. (Once the packages are on npm, `npx @open-meaning/cli ...` replaces `npm run om --`.)
 
 ## What you get
 
@@ -87,8 +87,8 @@ served published definitions only. (Once the packages are on npm, `npx @openmean
 - **Thai and English labels** on everything; questions in Thai match without word spaces. See [below](#thai-and-multi-language).
 - **PostgreSQL, SQLite and DuckDB** sources.
 - **Ossie import/export.** `export --format ossie` for other tools that read Apache Ossie; imports arrive as drafts to `check`.
-- **Library.** `@openmeaning/core` is pure (zod only; no database, model or file system) so it runs in a browser,
-  server or edge function; `@openmeaning/cli` adds adapters, files, draft, check and MCP.
+- **Library.** `@open-meaning/core` is pure (zod only; no database, model or file system) so it runs in a browser,
+  server or edge function; `@open-meaning/cli` adds adapters, files, draft, check and MCP.
 
 ### The format in one screen
 

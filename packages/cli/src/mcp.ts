@@ -22,7 +22,7 @@ import {
   allTexts,
   type OntologyT,
   type StatusT,
-} from "@openmeaning/core";
+} from "@open-meaning/core";
 import { loadOntology } from "./files.js";
 import type { Db } from "./db/index.js";
 

@@ -6,7 +6,7 @@
  *   2. node:sqlite, built into Node 22.13 and later. No install and no C++ toolchain, so a fresh clone works on
  *      Windows too. Set OPENMEANING_SQLITE_DRIVER=node (or better-sqlite3) to choose one.
  */
-import { assertReadOnlySql, quoteIdent } from "@openmeaning/core";
+import { assertReadOnlySql, quoteIdent } from "@open-meaning/core";
 import { normalizeType, type Db, type Row, type TableInfo } from "./types.js";
 
 type Statement = { all(...p: unknown[]): unknown[] };

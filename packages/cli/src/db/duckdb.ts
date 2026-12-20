@@ -2,7 +2,7 @@
  * DuckDB (a .duckdb / .ddb file) through @duckdb/node-api, opened read-only. The package is an optional dependency:
  * it ships prebuilt binaries for Windows, macOS and Linux, so no C++ toolchain is needed.
  */
-import { assertReadOnlySql } from "@openmeaning/core";
+import { assertReadOnlySql } from "@open-meaning/core";
 import { normalizeType, type Db, type Row, type TableInfo } from "./types.js";
 
 type Reader = { getRowObjects(): Array<Record<string, unknown>> };

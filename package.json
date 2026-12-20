@@ -12,7 +12,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -b packages/core packages/cli && npm run build:cjs -w @openmeaning/core",
+    "build": "tsc -b packages/core packages/cli && npm run build:cjs -w @open-meaning/core",
     "clean": "tsc -b --clean packages/core packages/cli && node -e \"require('fs').rmSync('packages/core/dist/cjs',{recursive:true,force:true})\"",
     "test": "vitest run",
     "typecheck": "tsc -b packages/core packages/cli --noEmit false",

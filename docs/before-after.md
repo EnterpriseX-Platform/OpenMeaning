@@ -133,7 +133,7 @@ Put the same block in `.cursor/mcp.json` (one project) or `~/.cursor/mcp.json` (
 `node examples/quickstart/mcp-config.mjs --npx` prints the `npx` form:
 
 ```json
-{ "mcpServers": { "openmeaning-sales": { "command": "npx", "args": ["-y", "@openmeaning/cli", "mcp", "/path/to/ontology", "--db", "/path/to/sales.db"] } } }
+{ "mcpServers": { "openmeaning-sales": { "command": "npx", "args": ["-y", "@open-meaning/cli", "mcp", "/path/to/ontology", "--db", "/path/to/sales.db"] } } }
 ```
 
 ### Then ask

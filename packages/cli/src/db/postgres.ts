@@ -3,7 +3,7 @@
  * defaults to read-only too. Still: connect as a user that can only read.
  */
 import pg from "pg";
-import { assertReadOnlySql } from "@openmeaning/core";
+import { assertReadOnlySql } from "@open-meaning/core";
 import { normalizeType, type Db, type Row, type TableInfo } from "./types.js";
 
 const qualified = (schema: string, table: string) => (schema === "public" ? table : `${schema}.${table}`);

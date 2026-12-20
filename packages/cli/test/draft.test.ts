@@ -2,7 +2,7 @@ import { openWritableSqlite } from "../../../examples/lib/sqlite-writer.mjs";
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
-import { Ontology } from "@openmeaning/core";
+import { Ontology } from "@open-meaning/core";
 import { openDb } from "../src/db/index.js";
 import { draftOntology } from "../src/draft.js";
 import { loadOntology, newManifest, toYaml } from "../src/files.js";

@@ -1,6 +1,6 @@
 /**
- * @openmeaning/core: the OpenMeaning format (openmeaning/1) and its rules.
- * Pure: no database, no model, no file system. The CLI (@openmeaning/cli) does the I/O around it.
+ * @open-meaning/core: the OpenMeaning format (openmeaning/1) and its rules.
+ * Pure: no database, no model, no file system. The CLI (@open-meaning/cli) does the I/O around it.
  */
 export * from "./schema.js";
 export * from "./text.js";

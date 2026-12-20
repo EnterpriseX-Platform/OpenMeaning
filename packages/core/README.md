@@ -1,11 +1,11 @@
-# @openmeaning/core
+# @open-meaning/core
 
 The [OpenMeaning](https://github.com/EnterpriseX-Platform/OpenMeaning) format (`openmeaning/1`) and its rules, as a pure
 TypeScript library: no database, no model, no file system. One dependency, zod. Runs in Node, a browser or an edge
 function.
 
 ```ts
-import { parseOntology, validateOntology, assertReadOnlySql, coverage, findJoinPath, toOssie, fromOssie } from "@openmeaning/core";
+import { parseOntology, validateOntology, assertReadOnlySql, coverage, findJoinPath, toOssie, fromOssie } from "@open-meaning/core";
 ```
 
 | Export | What it does |

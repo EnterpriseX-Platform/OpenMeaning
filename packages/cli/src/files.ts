@@ -29,7 +29,7 @@ import {
   type OntologyT,
   type RelationT,
   type TableT,
-} from "@openmeaning/core";
+} from "@open-meaning/core";
 
 export const MANIFEST_FILE = "openmeaning.yaml";
 export const RELATIONS_FILE = "relations.yaml";

@@ -15,8 +15,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { fanoutProblems } from "@openmeaning/core";
-import { openDb } from "@openmeaning/cli";
+import { fanoutProblems } from "@open-meaning/core";
+import { openDb } from "@open-meaning/cli";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");

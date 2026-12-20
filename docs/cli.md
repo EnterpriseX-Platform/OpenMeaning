@@ -7,7 +7,7 @@ npm install; npm run build
 npm run om -- <command> ...        # = node packages/cli/dist/index.js <command> ...
 ```
 
-After `npm install -g @openmeaning/cli` it is just `openmeaning <command>`. In the examples below, `openmeaning`
+After `npm install -g @open-meaning/cli` it is just `openmeaning <command>`. In the examples below, `openmeaning`
 stands for either.
 
 Exit codes: **0** fine, **1** the ontology has errors (`validate`, `check`), **2** the command could not run (bad
