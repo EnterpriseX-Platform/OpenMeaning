@@ -574,3 +574,28 @@ function metricsPrompt(tables: TableT[], entities: EntityT[], relations: Relatio
     1,
   );
 }
+
+/**
+ * A stand-in for a model, for `draft --offline`: nothing leaves the machine and no key is needed. It describes
+ * nothing; it proposes each table with a primary key as an entity, and leaves joins to the declared foreign keys and
+ * column names. Every proposal still goes through the same checks on the data, so what comes out is a structural
+ * skeleton a person fills in with meanings, units, codes and metrics.
+ */
+export function offlineModel(languages: string[]): Generate {
+  const lang = languages[0] ?? "en";
+  const humanize = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+  return (async (req: { name: string; prompt: string }) => {
+    if (req.name === "table_description") {
+      const p = JSON.parse(req.prompt) as { table: string; primaryKey?: string[] };
+      const id = toId(singular(leaf(p.table)));
+      return {
+        description: {},
+        columns: [],
+        entity: p.primaryKey?.length && id ? { id, label: { [lang]: humanize(id) }, key: p.primaryKey } : null,
+      };
+    }
+    if (req.name === "relations") return { relations: [] };
+    if (req.name === "metrics") return { metrics: [] };
+    throw new Error(`no offline answer for ${req.name}`);
+  }) as Generate;
+}

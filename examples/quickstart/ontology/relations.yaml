@@ -1,0 +1,16 @@
+relations:
+  - from: { table: invoices, columns: [customer_id] }
+    to: { table: customers, columns: [customer_id] }
+    cardinality: many_to_one
+    label: { en: billed to }
+    status: published
+  - from: { table: invoice_lines, columns: [invoice_no] }
+    to: { table: invoices, columns: [invoice_no] }
+    cardinality: many_to_one
+    label: { en: line of }
+    status: published
+  - from: { table: invoice_lines, columns: [sku] }
+    to: { table: products, columns: [sku] }
+    cardinality: many_to_one
+    label: { en: sells }
+    status: published

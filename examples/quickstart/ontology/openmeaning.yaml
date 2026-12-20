@@ -1,0 +1,8 @@
+# An OpenMeaning ontology for the fictional sales database built by ../make-db.mjs.
+# Every object here is published: a person reviewed it. `openmeaning check` proves it against the data.
+spec: openmeaning/1
+name: quickstart-sales
+description:
+  en: Invoices of a fictional Thai IT reseller for 2026 (January to November), their lines, customers and products.
+languages: [en]
+dialect: sqlite

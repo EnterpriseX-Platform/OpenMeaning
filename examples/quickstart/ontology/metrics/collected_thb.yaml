@@ -1,0 +1,11 @@
+id: collected_thb
+label: { en: Cash collected }
+definition: { en: "Total of invoices customers have paid, in baht." }
+aliases: { en: [paid, amount paid, collections, received] }
+unit: currency
+currency: THB
+sql: SELECT SUM(amount) / 100.0 AS value FROM invoices WHERE status = 2
+tables: [invoices]
+scope: { en: "2026, January to November" }
+direction: higher
+status: published

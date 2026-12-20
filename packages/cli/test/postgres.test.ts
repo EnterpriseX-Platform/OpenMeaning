@@ -4,6 +4,7 @@
  *   docker run -d --rm -e POSTGRES_PASSWORD=test -e POSTGRES_DB=ontology_test -p 127.0.0.1:5448:5432 postgres:16-alpine
  *   OPENMEANING_TEST_PG=postgres://postgres:test@127.0.0.1:5448/ontology_test npm test
  */
+import { openWritableSqlite } from "../../../examples/lib/sqlite-writer.mjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { openDb, type Db } from "../src/db/index.js";
@@ -18,8 +19,7 @@ describe.skipIf(!URL)("PostgreSQL adapter", () => {
 
   beforeAll(async () => {
     // Copy the fictional SQLite example into Postgres with a separate, writable connection.
-    const Database = (await import("better-sqlite3")).default;
-    const src = new Database(exampleDb(), { readonly: true });
+    const src = await openWritableSqlite(exampleDb());
     const w = new pg.Client({ connectionString: URL });
     await w.connect();
     try {

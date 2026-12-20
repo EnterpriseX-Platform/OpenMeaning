@@ -1,0 +1,23 @@
+name: products
+description: { en: What the reseller sells. }
+grain: { en: "one product or service, by SKU" }
+columns:
+  - name: sku
+    type: text
+    meaning: { en: Stock-keeping unit; identifies the product. }
+  - name: name
+    type: text
+    meaning: { en: Name of the product. }
+  - name: category
+    type: text
+    meaning: { en: Product line. }
+    values:
+      Hardware: { en: Devices and equipment }
+      Software: { en: Licences and subscriptions }
+      Services: { en: "Installation, training and support" }
+  - name: list_price
+    type: integer
+    meaning: { en: "List price of one unit, before any discount, in satang (divide by 100 for baht)." }
+    unit: satang
+    format: currency
+status: published

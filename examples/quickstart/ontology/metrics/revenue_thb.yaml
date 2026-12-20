@@ -1,0 +1,12 @@
+id: revenue_thb
+label: { en: Revenue }
+definition: { en: "Total of invoices issued, in baht, VAT included; cancelled invoices are not counted." }
+aliases: { en: [sales, total sales, turnover, invoiced revenue, income] }
+excludes: { en: [paid, collected, outstanding] }
+unit: currency
+currency: THB
+sql: SELECT SUM(amount) / 100.0 AS value FROM invoices WHERE status <> 9
+tables: [invoices]
+scope: { en: "2026, January to November, all customers" }
+direction: higher
+status: published

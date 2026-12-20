@@ -1,0 +1,8 @@
+id: customer
+label: { en: Customer }
+description: { en: A company the reseller invoices. }
+aliases: { en: [client, account, buyer] }
+table: customers
+key: [customer_id]
+labelColumn: name
+status: published

@@ -10,7 +10,7 @@ import { parse as parseYaml } from "yaml";
 import { Ontology, fromOssie, toOssie, validateOntology, type DialectT, type Issue, type OntologyT } from "@openmeaning/core";
 import { openDb, redact } from "./db/index.js";
 import { OntologyFileError, appendRelations, loadOntology, newManifest, toYaml, writeEntity, writeManifest, writeMetric, writeTable, MANIFEST_FILE } from "./files.js";
-import { draftOntology } from "./draft.js";
+import { draftOntology, offlineModel } from "./draft.js";
 import { checkOntology } from "./check.js";
 import { modelConfig, openAiCompatible } from "./model.js";
 import { buildTools, cachedLoader, serveStdio } from "./mcp.js";
@@ -22,6 +22,7 @@ const HELP = `openmeaning ${VERSION}: what your data means, checked against the 
 Usage
   openmeaning init [dir]       --name <name> [--languages en,th] [--dialect postgres|sqlite|…]
   openmeaning draft [dir]      --db <url> --model <name> [options]   draft from a database
+  openmeaning draft [dir]      --db <url> --offline                  no model: tables, keys and joins only
   openmeaning check [dir]      --db <url> [--strict] [--update-evidence]   prove it against the data
   openmeaning validate [dir]   offline checks: references, read-only SQL, languages
   openmeaning export [dir]     --format json|ossie [--out file] [--lang en]
@@ -33,6 +34,7 @@ Usage
 Connect as a database user that can only read. Every query is also checked and run read-only.
 
 draft options
+  --offline              no model and no key: draft tables, entities (primary keys) and joins, each checked
   --model <name>         or OPENMEANING_MODEL. Any OpenAI-compatible host:
   --base-url <url>       or OPENMEANING_BASE_URL (default https://api.openai.com/v1); key in OPENMEANING_API_KEY
   --no-thinking          ask a thinking model (Qwen on vLLM…) to answer without thinking first
@@ -146,12 +148,14 @@ async function main(argv: string[]): Promise<number> {
           "max-tokens": { type: "string" },
           timeout: { type: "string" },
           "dry-run": { type: "boolean" },
+          offline: { type: "boolean" },
           json: { type: "boolean" },
           name: { type: "string" },
         },
       });
       const dir = positionals[0] ?? "ontology";
-      const cfg = modelConfig({
+      const offline = !!values.offline;
+      const cfg = offline ? undefined : modelConfig({
         ...(values["base-url"] ? { baseUrl: values["base-url"] } : {}),
         ...(values.model ? { model: values.model } : {}),
         ...(values["no-thinking"] ? { noThinking: true } : {}),
@@ -170,9 +174,10 @@ async function main(argv: string[]): Promise<number> {
           existing = Ontology.parse({ ...m });
         }
         const languages = list(values.languages) ?? existing.languages;
-        const { generate, usage } = openAiCompatible(cfg);
+        const { generate, usage } = cfg ? openAiCompatible(cfg) : { generate: offlineModel(languages), usage: { calls: 0, inputTokens: 0, outputTokens: 0 } };
         const log = (s: string) => err(s);
-        log(`Drafting from ${redact(db.label)} with ${cfg.model} at ${new URL(cfg.baseUrl).host}, in ${languages.join(", ")}${values["dry-run"] ? " (dry run: nothing is written)" : ""}.`);
+        const how = cfg ? `with ${cfg.model} at ${new URL(cfg.baseUrl).host}` : "offline (no model: keys and joins only, checked on the data)";
+        log(`Drafting from ${redact(db.label)} ${how}, in ${languages.join(", ")}${values["dry-run"] ? " (dry run: nothing is written)" : ""}.`);
         const report = await draftOntology(db, generate, existing, {
           dir,
           languages,
@@ -180,7 +185,7 @@ async function main(argv: string[]): Promise<number> {
           ...(list(values.exclude) ? { exclude: list(values.exclude)! } : {}),
           maxTables: int(values["max-tables"], 50),
           samples: int(values.samples, 20),
-          maxMetrics: int(values.metrics, 10),
+          maxMetrics: offline ? 0 : int(values.metrics, 10),
           concurrency: Math.max(1, int(values.concurrency, 3)),
           dryRun: !!values["dry-run"],
           log,
@@ -198,7 +203,7 @@ async function main(argv: string[]): Promise<number> {
           for (const k of report.metrics.kept) out(`  ✓ ${k.id} = ${k.value}`);
           for (const d of report.metrics.dropped) out(`  ✗ ${d.item}: ${d.reason}`);
           for (const f of report.families) out(`Family ${f.id}: ${f.members.join(", ")}`);
-          out(`Model: ${usage.calls} calls, ${usage.inputTokens} input and ${usage.outputTokens} output tokens.`);
+          if (cfg) out(`Model: ${usage.calls} calls, ${usage.inputTokens} input and ${usage.outputTokens} output tokens.`);
           if (!values["dry-run"]) {
             out(`Wrote ${report.written.tables} tables, ${report.written.entities} entities, ${report.written.relations} relations and ${report.written.metrics} metrics to ${dir}, all as drafts.`);
             out("Review them, set status: published on what you vouch for, and run `openmeaning check` in CI.");

@@ -1,0 +1,16 @@
+id: hardware_revenue_thb
+label: { en: Hardware revenue }
+definition: { en: "Revenue from Hardware products, in baht: the lines of Hardware products on invoices that were not cancelled." }
+aliases: { en: [hardware sales, device sales, equipment revenue] }
+unit: currency
+currency: THB
+sql: >-
+  SELECT SUM(l.line_amount) / 100.0 AS value
+  FROM invoice_lines l
+  JOIN invoices i ON i.invoice_no = l.invoice_no
+  JOIN products p ON p.sku = l.sku
+  WHERE i.status <> 9 AND p.category = 'Hardware'
+tables: [invoice_lines, invoices, products]
+scope: { en: "2026, January to November" }
+direction: higher
+status: published

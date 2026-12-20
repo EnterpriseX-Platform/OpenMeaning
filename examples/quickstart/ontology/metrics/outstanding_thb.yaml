@@ -1,0 +1,11 @@
+id: outstanding_thb
+label: { en: Outstanding receivables }
+definition: { en: "Total of invoices issued and not yet paid, in baht." }
+aliases: { en: [unpaid, owed, accounts receivable, open invoices] }
+unit: currency
+currency: THB
+sql: SELECT SUM(amount) / 100.0 AS value FROM invoices WHERE status = 1
+tables: [invoices]
+scope: { en: "2026, January to November" }
+direction: lower
+status: published

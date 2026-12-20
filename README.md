@@ -1,173 +1,192 @@
 # OpenMeaning
 
-**What your data means, checked against the data.**
+**Agents guess joins and misread columns. OpenMeaning writes down what your data means, proves it on the data, and
+serves it to the agent safely.**
 
-OpenMeaning is an open format and a small set of tools for describing what the tables, columns, keys, joins and
-figures of a SQL database mean, in YAML files you review in git, and proving every claim against the database
-before anyone relies on it.
+An agent that sees only your schema has to guess what `amount` is measured in, whether `status = 1` means paid, and
+which join is safe. It guesses, and the answer looks fine. On the bundled sample database, three ordinary questions
+come back **110x too high, 3.6x too high and 76% too low** from the schema alone ([reproduce it in a minute](docs/before-after.md)).
 
-- **Draft it with any model.** `openmeaning draft` profiles your database and asks any OpenAI-compatible model
-  (OpenAI, Moonshot Kimi, a Qwen you host yourself) to describe it. Code keeps only what the data supports: a key
-  that is unique, a join whose values meet, a code that occurs, a metric whose query returns one number.
-- **Review it like code.** One object per YAML file. A tool's proposal is a `draft` until a person sets it to
-  `published`. Your review is a pull request; history is `git log`.
-- **Test it like code.** `openmeaning check` proves every published claim against the database in CI and fails
-  when the data drifts away from what the ontology says.
-- **Give it to agents.** `openmeaning mcp` serves published definitions to Claude, ChatGPT or your own agent, so
-  it uses the reviewed SQL for "approval rate" instead of inventing one, joins tables the checked way, and says
-  "the data can't answer that" when nothing covers a question.
-- **Read-only by construction.** Every query passes a token-level guard and runs on a read-only connection.
-- **Many languages.** Every label and description can carry several languages. Thai works out of the box,
-  including questions without spaces between words.
+## The 30-second pitch
 
-Apache-2.0. Made by the team behind [Curf](https://github.com/CurfAI).
+1. **Write meaning down** as YAML next to your migrations: what columns hold (units, codes), how tables join, and the
+   reviewed SQL for the figures people ask about. Thai, English or any mix.
+2. **Prove it on the data.** `openmeaning check` runs every claim against the real database in CI, so the description
+   cannot quietly go stale. A migration that renames a column, or a load that runs twice, fails the build.
+3. **Serve it to agents** over MCP. The agent calls a reviewed metric instead of inventing SQL, joins tables the checked
+   way, and says "the data can't answer that" when nothing covers a question. Every query is read-only.
 
-## Five minutes, no model needed
+No server to run, no account, Apache-2.0. Plain files in git: a review is a pull request.
+
+## Quickstart (5 minutes, no model, no API key, no database server)
+
+Node 20 or later. On Windows with Node 20, SQLite needs a C++ toolchain; use Node 22.13+ and it works out of the box
+(see [Requirements](#requirements)).
 
 ```bash
 git clone https://github.com/EnterpriseX-Platform/OpenMeaning && cd OpenMeaning
-npm install && npm run build
-npm run example          # builds examples/thai-budget/budget.db: a FICTIONAL Thai government budget database
+npm install
+npm run quickstart
+```
 
-npx openmeaning check examples/thai-budget/ontology --db examples/thai-budget/budget.db
+`npm run quickstart` builds the tools, creates a fictional sales database (`examples/quickstart/sales.db`, SQLite),
+validates the ontology that describes it, checks it against the data, and runs the before/after demo. The same steps one at a time:
+
+```bash
+node examples/quickstart/make-db.mjs                                   # the sample database
+npm run om -- validate examples/quickstart/ontology                    # offline checks
+npm run om -- check examples/quickstart/ontology --db examples/quickstart/sales.db
 ```
 
 ```
-✓ entities/agency  key agency_code unique over 24 rows
-✓ relations/disbursements(request_id)->budget_requests(request_id)  100% of 1102 values match
-✓ metrics/approval_rate  value 0.8362839797928981
+✓ entities/invoice  key invoice_no unique over 640 rows
+✓ relations/invoice_lines(invoice_no)->invoices(invoice_no)  100% of 1765 values match
+✓ metrics/revenue_thb  value 68666054
 ...
-17 passed, 0 errors, 0 warnings.
+15 passed, 0 errors, 0 warnings.
 ```
 
-Change `SUM(approved_thb) * 1.0` to `100.0 * SUM(approved_thb)` in
-`examples/thai-budget/ontology/metrics/approval_rate.yaml` and run it again: the published metric now fails, because
-a percent must be a fraction.
+Now see why it matters, then break it:
 
-## Use cases
-
-1. **A tested data dictionary.** The meaning of each table and column lives next to your schema migrations and is
-   checked in CI, so it cannot quietly go stale.
-2. **Grounding for AI agents.** Before an agent writes SQL, it asks the MCP server which governed metric answers the
-   question, what the columns mean and how the tables join, and declines when nothing covers it.
-3. **One definition of each KPI.** "Approval rate" is one reviewed query with a definition, scope, unit and target,
-   in every language your people read, instead of five spreadsheets that disagree.
-4. **Faster onboarding to an unfamiliar database.** Draft a first description of a legacy or vendor database in
-   minutes, then let the people who know it correct the drafts.
-5. **Moving semantic layers between tools.** Export to Apache Ossie for any tool that reads it, and import Ossie
-   documents as drafts to check against your data.
-
-## The format
-
+```bash
+npm run demo                                                           # the same 3 questions, with and without OpenMeaning
+node examples/quickstart/drift.mjs duplicate                           # simulate "the November load ran twice"
+npm run om -- check examples/quickstart/ontology --db examples/quickstart/sales-drifted.db   # fails, exit 1
 ```
-ontology/
-  openmeaning.yaml        name, languages, SQL dialect
-  tables/<table>.yaml       what a table and its columns mean
-  entities/<id>.yaml        business objects: the table and the key
-  metrics/<id>.yaml         governed figures: definition and read-only SQL
-  relations.yaml            how tables join
+
+Then give it to an agent. `node examples/quickstart/mcp-config.mjs` prints a config with absolute paths for your
+machine; paste it into Claude Desktop or Cursor ([how](docs/before-after.md#run-it-through-the-mcp-server)).
+
+**On your own database**, with no model at all:
+
+```bash
+npm run om -- draft ontology --db postgres://readonly@host/db --offline   # tables, keys, joins found on the data
+npm run om -- validate ontology
+npm run om -- check ontology --db postgres://readonly@host/db
+npm run om -- mcp ontology --db postgres://readonly@host/db
 ```
+
+`--offline` writes a structural skeleton as drafts. Add `--model` (below) for descriptions, code meanings and
+proposed metrics. Either way, a person edits it and sets `status: published` on what they vouch for; agents are
+served published definitions only. (Once the packages are on npm, `npx @openmeaning/cli ...` replaces `npm run om --`.)
+
+## What you get
+
+- **`check` proves the model on real data.** Keys are unique, joins really meet (95%+ of values found, one side
+  unique), every metric runs and returns one number, described columns still exist. Published failures exit 1;
+  drafts warn. It also catches things that no metric notices, like a duplicated load.
+- **`draft` with any OpenAI-compatible or local model.** OpenAI, Moonshot Kimi, a Qwen on vLLM, Ollama or LM Studio.
+  A model proposes, code decides: a key kept only if unique, a join only if values meet, a code label only if the
+  code occurs, a metric only if it returns one number **and does not double-count through a join**. Or `--offline`
+  for no model. Columns that look personal (email, phone, national ID, salary, Thai forms) never have values sent;
+  `--samples 0` sends no values at all; no rows are ever sent.
+- **MCP server, 8 tools**: `ontology_overview`, `check_answerable`, `search_terms`, `get_metric`, `get_entity`,
+  `get_table`, `find_join_path`, `run_metric`. Works with Claude Desktop, Cursor, Claude Code or any MCP client.
+- **SQL guard.** Every query, metric or probe, passes a token-level guard (one `SELECT`/`WITH`; no writes, file reads,
+  `pg_sleep`, `dblink`, `read_csv`, ...) and then runs on a read-only connection. Connect as a read-only database user anyway.
+- **Thai and English labels** on everything; questions in Thai match without word spaces. See [below](#thai-and-multi-language).
+- **PostgreSQL, SQLite and DuckDB** sources.
+- **Ossie import/export.** `export --format ossie` for other tools that read Apache Ossie; imports arrive as drafts to `check`.
+- **Library.** `@openmeaning/core` is pure (zod only; no database, model or file system) so it runs in a browser,
+  server or edge function; `@openmeaning/cli` adds adapters, files, draft, check and MCP.
+
+### The format in one screen
 
 ```yaml
-# metrics/approval_rate.yaml
-id: approval_rate
-label: { en: Approval rate, th: อัตราการอนุมัติ }
-definition:
-  en: Share of the requested amount that was approved, over requests already decided.
-  th: สัดส่วนวงเงินที่อนุมัติต่อวงเงินที่ขอ เฉพาะคำขอที่พิจารณาแล้ว
-unit: percent
+# metrics/hardware_revenue_thb.yaml
+id: hardware_revenue_thb
+label: { en: Hardware revenue }
+definition: { en: "Revenue from Hardware products, in baht: the lines of Hardware products on invoices that were not cancelled." }
+unit: currency
+currency: THB
 sql: >-
-  SELECT SUM(approved_thb) * 1.0 / NULLIF(SUM(requested_thb), 0) AS value
-  FROM budget_requests WHERE status <> 'pending'
-tables: [budget_requests]
+  SELECT SUM(l.line_amount) / 100.0 AS value
+  FROM invoice_lines l
+  JOIN invoices i ON i.invoice_no = l.invoice_no
+  JOIN products p ON p.sku = l.sku
+  WHERE i.status <> 9 AND p.category = 'Hardware'
+tables: [invoice_lines, invoices, products]
 status: published
 ```
 
-The full format is in [SPEC.md](SPEC.md), with JSON Schemas for editors in [spec/schema](spec/schema).
-
-## The command line
-
-```bash
-npm install -g @openmeaning/cli better-sqlite3   # better-sqlite3 only for SQLite files
+```yaml
+# tables/invoices.yaml (excerpt)
+  - name: status
+    type: integer
+    meaning: { en: "Where the invoice stands. 1 does not mean done: it is issued and still unpaid." }
+    values: { "1": { en: Issued, not yet paid }, "2": { en: Paid }, "9": { en: Cancelled; never revenue } }
 ```
 
-| Command | What it does |
-|---|---|
-| `openmeaning init [dir] --name n --languages en,th --dialect postgres` | Start an ontology folder. |
-| `openmeaning draft [dir] --db <url> --model <name>` | Draft from a database; every proposal is checked on the data and written as a draft. Never overwrites a file. |
-| `openmeaning check [dir] --db <url> [--strict] [--update-evidence]` | Prove the ontology against the database. Exit 1 when a published claim fails. |
-| `openmeaning validate [dir]` | Offline checks: references, read-only SQL, languages. |
-| `openmeaning export [dir] --format json\|ossie` | One JSON document, or Apache Ossie YAML. |
-| `openmeaning import <file> [dir] --format json\|ossie` | Turn an exported JSON document back into a folder, or bring an Ossie document in as drafts (`--dialect postgres`). Files that exist are kept. |
-| `openmeaning mcp [dir] [--db <url>] [--include-drafts]` | Serve it to agents over MCP (stdio). |
+Reference: [docs/format.md](docs/format.md) (practical), [SPEC.md](SPEC.md) (normative), JSON Schemas in [spec/schema](spec/schema).
 
-`--db` takes `postgres://…` or a SQLite file. Set `OPENMEANING_DB` instead to keep a password out of your shell
-history. **Connect as a database user that can only read**: the tools also check and run every query read-only, but
-the database's own permissions are the first line.
-
-### Drafting with a model
+### Draft with a model
 
 ```bash
-export OPENMEANING_BASE_URL=https://api.openai.com/v1      # any OpenAI-compatible host
+export OPENMEANING_BASE_URL=https://api.openai.com/v1      # any OpenAI-compatible host, or http://localhost:11434/v1
 export OPENMEANING_API_KEY=...
-openmeaning draft ontology --db "$OPENMEANING_DB" --model <model> --languages en,th --tables 'sales_*'
+npm run om -- draft ontology --db "$OPENMEANING_DB" --model <model> --languages en,th --tables 'sales_*'
 ```
 
-For a model you host yourself (vLLM, Ollama, LM Studio), point `--base-url` at it; add `--no-thinking` for a
-thinking model such as Qwen to answer short JSON without thinking first.
+One model call per table plus two (joins and metrics). Flags and the exact data sent: [docs/cli.md](docs/cli.md).
 
-**What the model sees**: table and column names and types, row and distinct counts, each column's minimum and
-maximum, and the most common values of low-cardinality columns (the codes it is asked to explain). Columns whose
-names suggest personal or secret data (email, phone, address, national ID, salary, and their Thai forms) never have
-values sent. `--samples 0` sends no values at all. No rows are sent. A draft makes one model call per table plus two (joins and metrics), and one more for any answer that needs repairing.
+## Compared with dbt semantic layer, Cube and LookML
 
-### Serving agents over MCP
+These tools are mature and much bigger than this one. They solve a related but different problem; the honest
+comparison is "what are you trying to do".
 
-Claude Desktop, Claude Code and other MCP clients:
+| | OpenMeaning | dbt Semantic Layer (MetricFlow) | Cube | LookML (Looker) |
+|---|---|---|---|---|
+| **Main job** | Tell an AI agent what existing tables mean, and prove it | Define metrics once for BI and apps, on a dbt project | Semantic layer and API serving with caching and pre-aggregations | Model for the Looker BI tool |
+| **Needs a build step or server** | No: YAML + CLI, MCP over stdio | dbt project; serving through dbt Cloud | Cube server | Looker |
+| **Proves the model on the data** | Yes: `check` in CI | Via dbt tests you write | Not a built-in check against your data, as far as the docs show | Via Looker content validation |
+| **Works on a database you did not model** | Yes: `draft` from the schema and data | Needs dbt models | Needs a Cube schema | Needs LookML |
+| **Agent-facing** | MCP tools incl. `check_answerable`, read-only SQL guard | SQL/GraphQL/JDBC APIs; AI integrations vary by edition | REST/GraphQL/SQL APIs; AI integrations vary by edition | Looker's own AI features; MCP access varies by edition |
+| **Metric computation engine** | You write the SQL; no query generation from dimensions | Generates SQL from dimensions and measures | Generates SQL, caches, access control | Generates SQL |
+| **Multi-tenant access control, caching, BI integrations** | **No** | Yes (with dbt Cloud) | **Yes** | **Yes** |
+| **Open source** | Apache-2.0 | MetricFlow open source; hosted serving is dbt Cloud | Open-source core | Proprietary |
 
-```json
-{
-  "mcpServers": {
-    "budget-ontology": {
-      "command": "npx",
-      "args": ["-y", "@openmeaning/cli", "mcp", "/path/to/ontology", "--db", "/path/to/budget.db"]
-    }
-  }
-}
+**Choose them** if you need governed metrics sliced by arbitrary dimensions, a production API with caching and row-level
+security, or BI dashboards on top. **Choose OpenMeaning** if your problem is an agent writing wrong SQL against tables
+that nobody modelled, and you want a reviewed, tested, read-only description you can ship in a day. They compose:
+`export --format ossie` is there to move definitions between tools. This comparison is from public documentation
+and may be out of date; check each project's docs.
+
+What OpenMeaning will not do for you: it does not generate SQL from a metric request (each metric is one SQL query a
+person reviewed), it has no caching, and it has no user/permission model: access control is your database's.
+
+## Thai and multi-language
+
+Every label, definition, alias and code meaning can carry several languages: `{ en: Approval rate, th: อัตราการอนุมัติ }`.
+Questions are matched in any of them, and Thai needs no spaces between words. [`examples/thai-budget`](examples/thai-budget)
+is a reviewed English and Thai ontology for a fictional government budget database, including Thai fiscal years (Buddhist
+Era, October to September) and a table family of periods:
+
+```bash
+npm run example
+npm run om -- check examples/thai-budget/ontology --db examples/thai-budget/budget.db
 ```
 
-| Tool | For |
-|---|---|
-| `ontology_overview` | What the data is about: entities, metrics, tables. |
-| `check_answerable` | Which governed metrics, entities, tables and columns a question names, in any language; `yes`, `partly` or `no`. |
-| `search_terms` | Find anything by a word or phrase. |
-| `get_metric` / `get_entity` / `get_table` | The full definition, with joins and the metrics that read a table. |
-| `find_join_path` | The checked chain of joins between two tables, and its `JOIN` clause. |
-| `run_metric` | With `--db`: compute a governed metric, read-only. |
+## Requirements
 
-Only published definitions are served unless you pass `--include-drafts`. The server re-reads the folder as files
-change.
+- **Node 20+.** SQLite uses `better-sqlite3` when installed and otherwise Node's built-in `node:sqlite` (Node **22.13+**,
+  no install). On Windows with Node 20, `better-sqlite3` has no prebuilt binary and needs a C++ build toolchain, so
+  use Node 22.13+ there. DuckDB uses `@duckdb/node-api` (prebuilt binaries, installed as an optional dependency).
+- PostgreSQL needs nothing extra.
 
-## As a library
+## Limits (v0.1)
 
-```ts
-import { parseOntology, validateOntology, coverage, findJoinPath, assertReadOnlySql, toOssie } from "@openmeaning/core";
-import { loadOntology, openDb, checkOntology } from "@openmeaning/cli";
-```
+- **Not on npm yet.** For now, clone and `npm run om --`.
+- Sources: PostgreSQL, SQLite, DuckDB. MySQL, Snowflake and BigQuery are not supported yet (the format and the SQL
+  guard already know their dialects).
+- **One database per ontology.** Objects that span several databases are only a proposal, not part of the format.
+- MCP over stdio only. No review UI: the review is your pull request. No query generation (see above).
+- Young project: expect rough edges, and the format is `openmeaning/1`; changes that alter meaning will get `/2` with a converter.
 
-`@openmeaning/core` is pure (no database, model or file system; one dependency, zod) so it runs in a browser, a
-server or an edge function. `@openmeaning/cli` adds the database adapters, the files, drafting, checks and MCP.
+## Documentation
 
-## v0.1 limits
+- [Before and after](docs/before-after.md): the demo, MCP config for Claude Desktop and Cursor, `check` catching drift
+- [Format reference](docs/format.md), [SPEC.md](SPEC.md)
+- [CLI reference](docs/cli.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) (report vulnerabilities privately, not in a public issue)
 
-- Databases: PostgreSQL and SQLite. MySQL, DuckDB, Snowflake and BigQuery are next; the format and the SQL guard
-  already know their dialects.
-- MCP over stdio only.
-- No review UI: the review is your pull request.
-- On Node 20, `better-sqlite3` has no prebuilt binary for Windows and needs a C++ build toolchain; Node 22 or later
-  installs it without one.
-
-## Contributing and security
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Please report vulnerabilities privately as described in
-[SECURITY.md](SECURITY.md), not in a public issue.
+Apache-2.0. Made by the team behind [Curf](https://github.com/CurfAI).

@@ -1,0 +1,8 @@
+id: invoice
+label: { en: Invoice }
+description: { en: A bill sent to a customer. }
+aliases: { en: [bill, sale, order] }
+table: invoices
+key: [invoice_no]
+labelColumn: invoice_no
+status: published

@@ -1,3 +1,4 @@
+import { openWritableSqlite } from "../../../examples/lib/sqlite-writer.mjs";
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
@@ -144,8 +145,7 @@ describe("draft", () => {
     }
 
     const file = path.join(tempDir(), "people.db");
-    const Database = (await import("better-sqlite3")).default;
-    const w = new Database(file);
+    const w = await openWritableSqlite(file);
     w.exec("CREATE TABLE contacts (id INTEGER PRIMARY KEY, contact_email TEXT, เบอร์โทรศัพท์ TEXT, team TEXT)");
     w.prepare("INSERT INTO contacts VALUES (1, 'somchai@example.com', '0812345678', 'audit'), (2, 'malee@example.com', '0898765432', 'audit')").run();
     w.close();

@@ -1,0 +1,8 @@
+id: product
+label: { en: Product }
+description: { en: A product or service the reseller sells. }
+aliases: { en: [item, sku, service] }
+table: products
+key: [sku]
+labelColumn: name
+status: published

@@ -1,0 +1,27 @@
+name: invoices
+description: { en: Invoices issued to customers. The total of an invoice is the sum of its lines. }
+grain: { en: one invoice }
+columns:
+  - name: invoice_no
+    type: text
+    meaning: { en: Invoice number. }
+  - name: customer_id
+    type: text
+    meaning: { en: The customer invoiced. }
+  - name: issued_on
+    type: text
+    meaning: { en: Date the invoice was issued (YYYY-MM-DD). Revenue is counted on this date. }
+    time: true
+  - name: status
+    type: integer
+    meaning: { en: "Where the invoice stands. 1 does not mean done: it is issued and still unpaid. Cancelled invoices (9) are not revenue." }
+    values:
+      "1": { en: "Issued, not yet paid" }
+      "2": { en: Paid }
+      "9": { en: Cancelled; never revenue }
+  - name: amount
+    type: integer
+    meaning: { en: "Invoice total in satang, VAT included: divide by 100 for baht. Equals the sum of its lines' line_amount." }
+    unit: satang
+    format: currency
+status: published

@@ -1,0 +1,23 @@
+name: invoice_lines
+description: { en: The lines of each invoice. Sum line_amount for revenue by product; never sum invoices.amount across lines. }
+grain: { en: one product on one invoice }
+columns:
+  - name: line_id
+    type: integer
+    meaning: { en: Identifier of the line. }
+  - name: invoice_no
+    type: text
+    meaning: { en: The invoice this line is on. }
+  - name: sku
+    type: text
+    meaning: { en: The product sold. }
+  - name: qty
+    type: integer
+    meaning: { en: Units sold. }
+    unit: units
+  - name: line_amount
+    type: integer
+    meaning: { en: "Amount of the line after any discount, in satang (divide by 100 for baht)." }
+    unit: satang
+    format: currency
+status: published

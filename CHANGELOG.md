@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- DuckDB as a source (`--db file.duckdb`), through the optional `@duckdb/node-api`.
+- SQLite falls back to Node's built-in `node:sqlite` (Node 22.13+) when `better-sqlite3` is not installed, so a fresh
+  clone works on Windows without a C++ toolchain. `OPENMEANING_SQLITE_DRIVER` chooses a driver.
+- `openmeaning draft --offline`: tables, entities and joins from the catalog and the data, with no model or key.
+- `examples/quickstart` (sample sales database with three traps, its ontology, a before/after demo, drift scripts),
+  `npm run quickstart`, `npm run demo`, `npm run om`, and `docs/`.
+
 ## 0.1.0 (unreleased)
 
 First release.

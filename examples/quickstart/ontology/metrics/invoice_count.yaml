@@ -1,0 +1,10 @@
+id: invoice_count
+label: { en: Invoices issued }
+definition: { en: Number of invoices issued that were not cancelled. }
+aliases: { en: [number of invoices, invoice volume, number of sales] }
+unit: count
+sql: SELECT COUNT(*) AS value FROM invoices WHERE status <> 9
+tables: [invoices]
+scope: { en: "2026, January to November" }
+direction: higher
+status: published

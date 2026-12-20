@@ -5,7 +5,7 @@
 import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import Database from "better-sqlite3";
+import { openWritableSqlite } from "../lib/sqlite-writer.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = process.argv[2] ?? path.join(here, "budget.db");
@@ -59,7 +59,7 @@ const topics = [
   ["ความปลอดภัยสาธารณะ", "Public Safety"],
 ];
 
-const db = new Database(out);
+const db = await openWritableSqlite(out);
 db.exec(`
 CREATE TABLE provinces (
   province_code TEXT PRIMARY KEY,

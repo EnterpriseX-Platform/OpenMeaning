@@ -1,0 +1,24 @@
+name: customers
+description: { en: Companies the reseller has invoiced. }
+grain: { en: one customer company }
+columns:
+  - name: customer_id
+    type: text
+    meaning: { en: Identifier of the customer. }
+  - name: name
+    type: text
+    meaning: { en: Trading name of the customer. }
+  - name: segment
+    type: text
+    meaning: { en: Size of the customer. }
+    values:
+      SMB: { en: Small or medium business }
+      ENT: { en: Enterprise }
+  - name: province
+    type: text
+    meaning: { en: Province of the customer's head office. }
+  - name: created_on
+    type: text
+    meaning: { en: Date the customer was set up (YYYY-MM-DD). }
+    time: true
+status: published
