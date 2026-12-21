@@ -13,6 +13,7 @@ ontology/
   metrics/<id>.yaml    one per governed figure
   relations.yaml       all joins, under `relations:`
   objects/<id>.yaml    one per object type read from a named source (compiled by `openmeaning release`)
+  documents/<id>.yaml  one per document type: its metadata and what may be extracted from it
 ```
 
 The `name` or `id` inside a file identifies the object; file names do not matter. Unknown keys are errors, so a typo
@@ -89,6 +90,10 @@ URL or password), then one file per object type. Each property reads a `column`,
 never a float) or is `fact: true` (known only from reviewed facts). Links `match` a property on each side, go `via`
 a link table, or exist only as facts (`viaFacts: true`). See [SPEC.md](../SPEC.md#object-type-objectsidyaml) and
 [examples/finance-pilot](../examples/finance-pilot).
+
+**Document types** describe documents in a documents source (`kind: documents`): which metadata fields a runtime may
+read, and which fact properties and `viaFacts` links a model or a person may propose from the content, with a hint in
+each language. See [SPEC.md](../SPEC.md#document-type-documentsidyaml).
 
 `openmeaning release` compiles them into one hashed JSON document for a runtime such as PureMeaning.
 

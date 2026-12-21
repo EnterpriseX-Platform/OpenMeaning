@@ -9,7 +9,11 @@
   as PureMeaning loads (links in both directions, a name index in every language, a SHA-256 content hash).
   `compileRelease`, `verifyRelease`, `releaseHash` and `canonicalJson` in `@open-meaning/core`. JSON Schemas
   `spec/schema/object.json` and `spec/schema/release.json`.
-- `examples/finance-pilot`: invoices in an ERP and customers in a CRM, and the release they compile to.
+- Document types (`documents/<id>.yaml`): documents in a `kind: documents` source, their metadata, and what may be
+  extracted from them (fact properties and `viaFacts` links, with hints and ranges). They compile to objects plus a
+  `documents` list in the release; `spec/schema/document.json`.
+- `examples/finance-pilot`: invoices in an ERP, customers in a CRM, contracts in a document store, and the release
+  they compile to.
 
 ## 0.1.0 (2026-12-21)
 

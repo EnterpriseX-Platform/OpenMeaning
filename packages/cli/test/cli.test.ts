@@ -52,7 +52,7 @@ describe("openmeaning release", () => {
   it("compiles the finance pilot to the release committed beside it", () => {
     const r = run("release", path.join(FINANCE, "ontology"), "--version", "1");
     expect(r.code).toBe(0);
-    expect(r.err).toContain("2 objects, 2 links, sha256:");
+    expect(r.err).toContain("3 objects (1 document types), 4 links, sha256:");
     // If this fails after a format or version change: node packages/cli/dist/index.js release examples/finance-pilot/ontology --version 1 --out examples/finance-pilot/release.json
     expect(r.out).toBe(readFileSync(path.join(FINANCE, "release.json"), "utf8").replace(/\r\n/g, "\n"));
   });

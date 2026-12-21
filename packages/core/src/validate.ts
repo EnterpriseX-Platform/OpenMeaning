@@ -6,7 +6,7 @@
 import { readOnlySqlProblem, tablesNamedIn } from "./sqlGuard.js";
 import { textLanguages } from "./text.js";
 import { fanoutProblems } from "./fanout.js";
-import { relationId, type ObjectPropertyT, type ObjectTypeT, type OntologyT, type StatusT, type TableT, type TextT } from "./schema.js";
+import { DOCUMENT_ID, relationId, type DocumentTypeT, type ObjectPropertyT, type ObjectTypeT, type OntologyT, type StatusT, type TableT, type TextT } from "./schema.js";
 
 export type Issue = { level: "error" | "warning"; code: string; path: string; message: string };
 
@@ -109,6 +109,11 @@ export function validateOntology(o: OntologyT): Issue[] {
       ob.status,
       [ob.label, ob.description, ...Object.values(ob.properties).map((p) => p.label), ...ob.links.flatMap((l) => [l.label, l.inverse?.label]), ...ob.actions.map((a) => a.label)],
     ]),
+    ...o.documents.map((d): [string, StatusT, Array<TextT | undefined>] => [
+      `documents/${d.id}`,
+      d.status,
+      [d.label, d.description, ...Object.values(d.metadata).map((m) => m.label), ...d.extract.map((x) => x.hint)],
+    ]),
   ];
   for (const [path, status, texts] of textChecks) {
     const missing = new Set<string>();
@@ -155,6 +160,47 @@ function validateObjects(
     if (objects.has(ob.id)) err("duplicate_object", `objects/${ob.id}`, `object "${ob.id}" is defined twice`);
     objects.set(ob.id, ob);
   }
+  const documents = new Map<string, DocumentTypeT>();
+  for (const d of o.documents) {
+    const path = `documents/${d.id}`;
+    if (documents.has(d.id)) err("duplicate_document", path, `document type "${d.id}" is defined twice`);
+    if (objects.has(d.id)) err("duplicate_object", path, `"${d.id}" is both an object type and a document type`);
+    documents.set(d.id, d);
+  }
+
+  for (const d of o.documents) {
+    const path = `documents/${d.id}`;
+    const src = sources[d.source];
+    if (!src) err("unknown_source", path, `source "${d.source}" is not declared under sources: in openmeaning.yaml`);
+    else if (src.kind !== "documents") err("source_kind", path, `source "${d.source}" is a database; a document type reads a documents source`);
+    if (d.metadata[DOCUMENT_ID]) err("reserved_property", path, `"${DOCUMENT_ID}" is the document's own id; give this metadata property another name`);
+    const seen = new Set<string>();
+    for (const x of d.extract) {
+      const xp = `${path}/extract/${x.target}`;
+      if (seen.has(x.target)) err("duplicate_extract", xp, `"${x.target}" is listed twice`);
+      seen.add(x.target);
+      const [obId, name] = x.target.split(".") as [string, string];
+      const ob = objects.get(obId);
+      if (!ob) {
+        err("unknown_object", xp, `"${obId}" is not in objects/`);
+        continue;
+      }
+      if (d.status === "published" && ob.status !== "published") warn("published_on_unpublished", xp, `published, but it extracts into "${obId}", which is ${ob.status}`);
+      const p = ob.properties[name];
+      const l = ob.links.find((y) => y.id === name);
+      if (p) {
+        if (propertyKind(p) !== "fact") err("extract_kind", xp, `"${x.target}" reads the source; only a fact: true property can be extracted`);
+        if (x.range) {
+          if (p.type !== "integer" && p.type !== "number") err("extract_range", xp, `a range is for integer or number properties; "${x.target}" is ${p.type ?? "untyped"}`);
+          if (x.range[0] > x.range[1]) err("extract_range", xp, `range [${x.range[0]}, ${x.range[1]}] is empty`);
+        }
+      } else if (l) {
+        if (!l.viaFacts) err("extract_kind", xp, `"${x.target}" is a link the data holds; only a viaFacts link can be extracted`);
+        if (l.to !== d.id) err("extract_link_target", xp, `"${x.target}" links to "${l.to}", not to this document type "${d.id}"`);
+        if (x.range) err("extract_range", xp, "a link has no range");
+      } else err("unknown_property", xp, `"${name}" is neither a property nor a link of "${obId}"`);
+    }
+  }
 
   for (const ob of o.objects) {
     const path = `objects/${ob.id}`;
@@ -195,9 +241,22 @@ function validateObjects(
       if (linkIds.has(l.id)) err("duplicate_link", lp, `link "${l.id}" is listed twice`);
       linkIds.add(l.id);
       if (ob.properties[l.id]) err("link_name", lp, `"${l.id}" is both a property and a link`);
+      const doc = documents.get(l.to);
+      if (doc) {
+        if (!l.viaFacts || l.match || l.via) err("link_kind", lp, `links to the document type "${doc.id}", so it needs viaFacts: true and nothing else`);
+        if (ob.status === "published" && doc.status !== "published") warn("published_on_unpublished", lp, `published, but it links to "${doc.id}", which is ${doc.status}`);
+        if (l.inverse && (l.inverse.id === DOCUMENT_ID || doc.metadata[l.inverse.id])) {
+          err("inverse_name", lp, `its inverse "${l.inverse.id}" is already a property of "${doc.id}"`);
+        }
+        if (l.inverse) {
+          const twice = o.objects.flatMap((x) => x.links.filter((y) => y.to === l.to && y.inverse?.id === l.inverse!.id && !(x === ob && y === l)));
+          if (twice.length) err("inverse_name", lp, `another link already names its inverse "${l.inverse.id}" on "${doc.id}"`);
+        }
+        continue;
+      }
       const target = objects.get(l.to);
       if (!target) {
-        err("unknown_object", lp, `links to "${l.to}", which is not in objects/`);
+        err("unknown_object", lp, `links to "${l.to}", which is not in objects/ or documents/`);
         continue;
       }
       if (ob.status === "published" && target.status !== "published") warn("published_on_unpublished", lp, `published, but it links to "${l.to}", which is ${target.status}`);

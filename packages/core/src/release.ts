@@ -9,7 +9,7 @@
  * whitespace. The same folder and version always give the same hash, so uploading it twice changes nothing.
  */
 import { z } from "zod";
-import { Lang, type ObjectLinkT, type ObjectTypeT, type OntologyT, type TextT } from "./schema.js";
+import { DOCUMENT_ID, Lang, type DocumentTypeT, type ObjectLinkT, type ObjectTypeT, type OntologyT, type TextT } from "./schema.js";
 import { aliasesIn, textMap } from "./text.js";
 import { propertyKind, type Issue } from "./validate.js";
 
@@ -78,6 +78,32 @@ export const ReleaseLink = z
   })
   .strict();
 
+/**
+ * What a document type adds to its object: which documents are of the type, and what may be extracted from them.
+ * The document type itself is also in `objects`, over its documents source, so it is listed and linked like any object.
+ */
+export const ReleaseDocument = z
+  .object({
+    /** The id of the object this document type compiles to. */
+    id: ReleaseId,
+    /** Only documents whose metadata field has this value are of this type. */
+    match: z.object({ field: z.string().min(1).max(128), equals: z.string().min(1).max(200) }).strict().optional(),
+    extract: z.array(
+      z
+        .object({
+          /** `<object>.<property>` or `<object>.<link>`. */
+          target: z.string().regex(/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/),
+          kind: z.enum(["property", "link"]),
+          /** The property's type; absent for a link. */
+          type: z.enum(["text", "integer", "number", "boolean", "date", "datetime", "unknown"]).optional(),
+          range: z.tuple([z.number(), z.number()]).optional(),
+          hint: RText.optional(),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
 export const NameTarget = z.object({ kind: z.enum(["object", "property", "link"]), id: z.string() }).strict();
 
 export const Release = z
@@ -94,6 +120,8 @@ export const Release = z
     sources: z.record(ReleaseId, ReleaseSource),
     objects: z.array(ReleaseObject),
     links: z.array(ReleaseLink),
+    /** Document types, when the namespace has any. */
+    documents: z.array(ReleaseDocument).optional(),
     /**
      * Every id, label and alias, per language, normalized (Unicode NFC, lower case, single spaces), to what it names.
      * Ids are under the first language. A name can mean more than one thing ("status" of several objects).
@@ -105,6 +133,7 @@ export const Release = z
 export type ReleaseT = z.infer<typeof Release>;
 export type ReleaseObjectT = z.infer<typeof ReleaseObject>;
 export type ReleaseLinkT = z.infer<typeof ReleaseLink>;
+export type ReleaseDocumentT = z.infer<typeof ReleaseDocument>;
 export type UnhashedRelease = Omit<ReleaseT, "hash">;
 
 /** The form a name is indexed and looked up in. */
@@ -156,7 +185,9 @@ export async function compileRelease(o: OntologyT, opts: CompileOptions): Promis
   const langs = o.languages;
   const keep = (ob: ObjectTypeT) => ob.status === "published" || (opts.includeDrafts === true && ob.status === "draft");
   const kept = o.objects.filter(keep).sort((a, b) => byUtf8(a.id, b.id));
-  const keptIds = new Set(kept.map((x) => x.id));
+  const keepDoc = (d: DocumentTypeT) => d.status === "published" || (opts.includeDrafts === true && d.status === "draft");
+  const keptDocs = o.documents.filter(keepDoc).sort((a, b) => byUtf8(a.id, b.id));
+  const keptIds = new Set([...kept.map((x) => x.id), ...keptDocs.map((x) => x.id)]);
   const tableName = (name: string) => o.tables.find((t) => t.name.toLowerCase() === name.toLowerCase())?.name ?? name;
 
   const text = (t: TextT | undefined) => (t === undefined ? undefined : textMap(t, langs));
@@ -202,6 +233,44 @@ export async function compileRelease(o: OntologyT, opts: CompileOptions): Promis
     ),
     freshness_seconds: ob.freshnessSeconds,
     actions: ob.actions.map((a) => ({ id: a.id, label: text(a.label), executor: a.executor, approval: a.approval })),
+  }));
+  // A document type is an object over its documents source: its id and metadata are its properties.
+  for (const d of keptDocs) {
+    const meta = Object.entries(d.metadata).map(([name, m]) => [
+      name,
+      { column: m.field, type: m.type, label: text(m.label), aliases: aliases(m.aliases), sensitivity: m.sensitivity, authority: "source" as const },
+    ]);
+    objects.push({
+      id: d.id,
+      label: textMap(d.label, langs),
+      description: text(d.description),
+      aliases: aliases(d.aliases),
+      storage: "virtual",
+      source: d.source,
+      entity: "documents",
+      key: [DOCUMENT_ID],
+      properties: Object.fromEntries(
+        [[DOCUMENT_ID, { column: "id", type: "text" as const, sensitivity: "internal" as const, authority: "source" as const }], ...meta].sort(([a], [b]) =>
+          byUtf8(a as string, b as string),
+        ),
+      ),
+      freshness_seconds: undefined,
+      actions: [],
+    } as (typeof objects)[number]);
+  }
+  objects.sort((a, b) => byUtf8(a.id, b.id));
+  const objectById = new Map(o.objects.map((x) => [x.id, x]));
+  const documents: ReleaseDocumentT[] = keptDocs.map((d) => ({
+    id: d.id,
+    match: d.match,
+    extract: d.extract.map((x) => {
+      const [obId, name] = x.target.split(".") as [string, string];
+      const p = objectById.get(obId)?.properties[name];
+      if (!keptIds.has(obId)) {
+        issues.push({ level: "error", code: "extract_left_out", path: `documents/${d.id}/extract/${x.target}`, message: `extracts into "${obId}", which is not published, so it is not in the release` });
+      }
+      return { target: x.target, kind: p ? ("property" as const) : ("link" as const), type: p?.type, range: x.range, hint: text(x.hint) };
+    }),
   }));
 
   const flip = { many_to_one: "one_to_many", one_to_many: "many_to_one", one_to_one: "one_to_one", many_to_many: "many_to_many" } as const;
@@ -307,6 +376,7 @@ export async function compileRelease(o: OntologyT, opts: CompileOptions): Promis
     sources,
     objects,
     links,
+    documents: documents.length ? documents : undefined,
     names: sortedNames,
   };
   // Drop undefined so the document and its hash agree on what is in it.

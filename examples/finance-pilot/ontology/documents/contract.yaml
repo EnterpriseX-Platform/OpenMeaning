@@ -1,0 +1,17 @@
+# Contracts kept in the document store. Only metadata is read; the text stays in the store.
+id: contract
+label: { en: Contract, th: สัญญา }
+description: { en: A signed agreement with a customer, th: ข้อตกลงที่ลงนามกับลูกค้า }
+aliases: { en: [agreement], th: [ข้อตกลง] }
+source: docs
+match: { field: type, equals: contract }
+metadata:
+  title: { field: title, label: { en: Title, th: ชื่อเรื่อง } }
+  signed_on: { field: signed_date, type: date, label: { en: Signed on, th: วันที่ลงนาม } }
+extract:
+  - target: invoice.contract
+    hint: { en: Invoice numbers this contract covers, th: เลขที่ใบแจ้งหนี้ที่สัญญานี้ครอบคลุม }
+  - target: customer.payment_terms_days
+    range: [0, 365]
+    hint: { en: Payment terms in days, th: ระยะเวลาการชำระเงินเป็นวัน }
+status: published

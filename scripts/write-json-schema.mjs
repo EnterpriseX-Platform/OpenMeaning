@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { Entity, Manifest, Metric, ObjectType, Ontology, Relation, Release, RELEASE_SPEC, SPEC_VERSION, Table } from "../packages/core/dist/index.js";
+import { DocumentType, Entity, Manifest, Metric, ObjectType, Ontology, Relation, Release, RELEASE_SPEC, SPEC_VERSION, Table } from "../packages/core/dist/index.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "spec", "schema");
@@ -20,6 +20,7 @@ const kinds = {
   entity: [Entity, "entities/<id>.yaml: a business object, the table that holds it and its key"],
   metric: [Metric, "metrics/<id>.yaml: a governed figure and the read-only SQL that computes it"],
   object: [ObjectType, "objects/<id>.yaml: an object type read from a named source, with its key, properties, links and actions"],
+  document: [DocumentType, "documents/<id>.yaml: a document type, the metadata known about it and what may be extracted from it"],
   relations: [z.object({ relations: z.array(Relation).default([]) }).strict(), "relations.yaml: how tables join"],
   ontology: [Ontology, "The whole ontology in one document, as `openmeaning export --format json` writes it"],
   release: [Release, "The release `openmeaning release` compiles: what a runtime such as PureMeaning loads", RELEASE_SPEC, "output"],

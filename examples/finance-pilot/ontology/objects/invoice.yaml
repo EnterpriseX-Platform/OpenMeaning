@@ -26,6 +26,12 @@ links:
     match: { from: customer_code, to: customer_code }
     label: { en: Billed customer, th: ลูกค้าที่ถูกเรียกเก็บ }
     inverse: { id: invoices, label: { en: Invoices, th: ใบแจ้งหนี้ } }
+  - id: contract
+    to: contract
+    cardinality: many_to_one
+    viaFacts: true # no key in the data: a person verifies which contract covers an invoice
+    label: { en: Covering contract, th: สัญญาที่ครอบคลุม }
+    inverse: { id: invoices, label: { en: Invoices covered, th: ใบแจ้งหนี้ที่ครอบคลุม } }
 actions:
   - id: request_review
     label: { en: Request a review, th: ขอให้ตรวจสอบ }

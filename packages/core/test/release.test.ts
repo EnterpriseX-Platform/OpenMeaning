@@ -110,6 +110,76 @@ describe("compileRelease", () => {
   });
 });
 
+/** The finance ontology plus a contract document type, linked from invoices by verified facts. */
+function withContracts(): OntologyT {
+  const o = finance();
+  o.objects[0]!.links.push({ id: "contract", to: "contract", cardinality: "many_to_one", viaFacts: true, inverse: { id: "invoices" } });
+  return parseOntology({
+    ...o,
+    documents: [
+      {
+        id: "contract",
+        label: { en: "Contract", th: "สัญญา" },
+        source: "docs",
+        match: { field: "type", equals: "contract" },
+        metadata: { title: { field: "title" }, signed_on: { field: "signed_date", type: "date" } },
+        extract: [{ target: "invoice.contract" }, { target: "customer.terms", range: [0, 365], hint: { en: "Payment terms in days" } }],
+        status: "published",
+      },
+    ],
+  });
+}
+
+describe("document types", () => {
+  it("validate when the source holds documents and every extract lands on a fact or a viaFacts link to the type", () => {
+    expect(errors(withContracts())).toEqual([]);
+  });
+
+  it("find a database source, a reserved name, an extract into a source column, a link to another type and a bad range", () => {
+    const o = withContracts();
+    const d = o.documents[0]!;
+    d.source = "erp";
+    d.metadata.document_id = { field: "id", sensitivity: "internal" };
+    d.extract.push({ target: "invoice.amount" }, { target: "invoice.customer" }, { target: "customer.name", range: [5, 1] }, { target: "nobody.x" });
+    expect(errors(o)).toEqual(
+      expect.arrayContaining(["source_kind", "reserved_property", "extract_kind", "extract_link_target", "extract_range", "unknown_object"]),
+    );
+  });
+
+  it("refuse a link to a document type that is not viaFacts", () => {
+    const o = withContracts();
+    o.objects[0]!.links[1] = { id: "contract", to: "contract", cardinality: "many_to_one", match: { from: "invoice_id", to: "title" } };
+    expect(errors(o)).toContain("link_kind");
+  });
+
+  it("compile to an object over the documents source, plus what may be extracted", async () => {
+    const { release, issues } = await compileRelease(withContracts(), { version: 1, compiler: "test" });
+    expect(issues).toEqual([]);
+    expect(release!.objects.map((x) => x.id)).toEqual(["contract", "customer", "invoice"]);
+    const contract = release!.objects[0]!;
+    expect([contract.source, contract.entity, contract.key]).toEqual(["docs", "documents", ["document_id"]]);
+    expect(Object.keys(contract.properties)).toEqual(["document_id", "signed_on", "title"]);
+    expect(release!.links.map((l) => l.id)).toContain("contract.invoices");
+    expect(release!.documents).toEqual([
+      {
+        id: "contract",
+        match: { field: "type", equals: "contract" },
+        extract: [
+          { target: "invoice.contract", kind: "link" },
+          { target: "customer.terms", kind: "property", type: "integer", range: [0, 365], hint: { en: "Payment terms in days" } },
+        ],
+      },
+    ]);
+    expect(release!.names.th!["สัญญา"]).toEqual([{ kind: "object", id: "contract" }]);
+    expect(Object.keys(release!.sources)).toEqual(["crm", "docs", "erp"]);
+  });
+
+  it("leave documents out of a release that has none, so older releases keep their hash", async () => {
+    const { release } = await compileRelease(finance(), { version: 1, compiler: "test" });
+    expect(release).not.toHaveProperty("documents");
+  });
+});
+
 describe("verifyRelease", () => {
   it("accepts a release as compiled and refuses one edited afterwards", async () => {
     const r = (await compileRelease(finance(), { version: 1, compiler: "test" })).release!;

@@ -2,7 +2,7 @@
   "spec": "openmeaning-release/0",
   "namespace": "finance",
   "version": 1,
-  "hash": "sha256:51bd46d7c92369137f4391b0e8df6acfef026801cec6c8d51d2d491ed003d7d2",
+  "hash": "sha256:b63dc96ef8011e5acb95525748fe5e401cf3a5b42eacbdf5bdc20f89898d6896",
   "compiler": "@open-meaning/cli 0.1.0",
   "languages": [
     "en",
@@ -14,6 +14,10 @@
       "dialect": "postgres",
       "connection": "crm-main"
     },
+    "docs": {
+      "kind": "documents",
+      "connection": "grephi-finance"
+    },
     "erp": {
       "kind": "database",
       "dialect": "postgres",
@@ -21,6 +25,59 @@
     }
   },
   "objects": [
+    {
+      "id": "contract",
+      "label": {
+        "en": "Contract",
+        "th": "สัญญา"
+      },
+      "description": {
+        "en": "A signed agreement with a customer",
+        "th": "ข้อตกลงที่ลงนามกับลูกค้า"
+      },
+      "aliases": {
+        "en": [
+          "agreement"
+        ],
+        "th": [
+          "ข้อตกลง"
+        ]
+      },
+      "storage": "virtual",
+      "source": "docs",
+      "entity": "documents",
+      "key": [
+        "document_id"
+      ],
+      "properties": {
+        "document_id": {
+          "column": "id",
+          "type": "text",
+          "sensitivity": "internal",
+          "authority": "source"
+        },
+        "signed_on": {
+          "column": "signed_date",
+          "type": "date",
+          "label": {
+            "en": "Signed on",
+            "th": "วันที่ลงนาม"
+          },
+          "sensitivity": "internal",
+          "authority": "source"
+        },
+        "title": {
+          "column": "title",
+          "label": {
+            "en": "Title",
+            "th": "ชื่อเรื่อง"
+          },
+          "sensitivity": "internal",
+          "authority": "source"
+        }
+      },
+      "actions": []
+    },
     {
       "id": "customer",
       "label": {
@@ -179,6 +236,18 @@
   ],
   "links": [
     {
+      "id": "contract.invoices",
+      "from": "contract",
+      "to": "invoice",
+      "label": {
+        "en": "Invoices covered",
+        "th": "ใบแจ้งหนี้ที่ครอบคลุม"
+      },
+      "cardinality": "one_to_many",
+      "via_facts": true,
+      "inverse": "invoice.contract"
+    },
+    {
       "id": "customer.invoices",
       "from": "customer",
       "to": "invoice",
@@ -192,6 +261,18 @@
         "to": "customer_code"
       },
       "inverse": "invoice.customer"
+    },
+    {
+      "id": "invoice.contract",
+      "from": "invoice",
+      "to": "contract",
+      "label": {
+        "en": "Covering contract",
+        "th": "สัญญาที่ครอบคลุม"
+      },
+      "cardinality": "many_to_one",
+      "via_facts": true,
+      "inverse": "contract.invoices"
     },
     {
       "id": "invoice.customer",
@@ -209,12 +290,50 @@
       "inverse": "customer.invoices"
     }
   ],
+  "documents": [
+    {
+      "id": "contract",
+      "match": {
+        "field": "type",
+        "equals": "contract"
+      },
+      "extract": [
+        {
+          "target": "invoice.contract",
+          "kind": "link",
+          "hint": {
+            "en": "Invoice numbers this contract covers",
+            "th": "เลขที่ใบแจ้งหนี้ที่สัญญานี้ครอบคลุม"
+          }
+        },
+        {
+          "target": "customer.payment_terms_days",
+          "kind": "property",
+          "type": "integer",
+          "range": [
+            0,
+            365
+          ],
+          "hint": {
+            "en": "Payment terms in days",
+            "th": "ระยะเวลาการชำระเงินเป็นวัน"
+          }
+        }
+      ]
+    }
+  ],
   "names": {
     "en": {
       "account": [
         {
           "kind": "object",
           "id": "customer"
+        }
+      ],
+      "agreement": [
+        {
+          "kind": "object",
+          "id": "contract"
         }
       ],
       "amount": [
@@ -239,6 +358,22 @@
         {
           "kind": "object",
           "id": "customer"
+        }
+      ],
+      "contract": [
+        {
+          "kind": "link",
+          "id": "invoice.contract"
+        },
+        {
+          "kind": "object",
+          "id": "contract"
+        }
+      ],
+      "covering contract": [
+        {
+          "kind": "link",
+          "id": "invoice.contract"
         }
       ],
       "customer": [
@@ -269,6 +404,12 @@
         {
           "kind": "property",
           "id": "invoice.customer_code"
+        }
+      ],
+      "document_id": [
+        {
+          "kind": "property",
+          "id": "contract.document_id"
         }
       ],
       "due date": [
@@ -304,7 +445,17 @@
       "invoices": [
         {
           "kind": "link",
+          "id": "contract.invoices"
+        },
+        {
+          "kind": "link",
           "id": "customer.invoices"
+        }
+      ],
+      "invoices covered": [
+        {
+          "kind": "link",
+          "id": "contract.invoices"
         }
       ],
       "name": [
@@ -337,10 +488,28 @@
           "id": "customer.segment"
         }
       ],
+      "signed on": [
+        {
+          "kind": "property",
+          "id": "contract.signed_on"
+        }
+      ],
+      "signed_on": [
+        {
+          "kind": "property",
+          "id": "contract.signed_on"
+        }
+      ],
       "status": [
         {
           "kind": "property",
           "id": "invoice.status"
+        }
+      ],
+      "title": [
+        {
+          "kind": "property",
+          "id": "contract.title"
         }
       ]
     },
@@ -349,6 +518,12 @@
         {
           "kind": "property",
           "id": "customer.segment"
+        }
+      ],
+      "ข้อตกลง": [
+        {
+          "kind": "object",
+          "id": "contract"
         }
       ],
       "จำนวนเงิน": [
@@ -361,6 +536,12 @@
         {
           "kind": "property",
           "id": "customer.name"
+        }
+      ],
+      "ชื่อเรื่อง": [
+        {
+          "kind": "property",
+          "id": "contract.title"
         }
       ],
       "บิล": [
@@ -403,10 +584,28 @@
           "id": "invoice.due_date"
         }
       ],
+      "วันที่ลงนาม": [
+        {
+          "kind": "property",
+          "id": "contract.signed_on"
+        }
+      ],
       "สถานะการชำระ": [
         {
           "kind": "property",
           "id": "invoice.status"
+        }
+      ],
+      "สัญญา": [
+        {
+          "kind": "object",
+          "id": "contract"
+        }
+      ],
+      "สัญญาที่ครอบคลุม": [
+        {
+          "kind": "link",
+          "id": "invoice.contract"
         }
       ],
       "เงื่อนไขการชำระ (วัน)": [
@@ -429,6 +628,12 @@
         {
           "kind": "object",
           "id": "invoice"
+        }
+      ],
+      "ใบแจ้งหนี้ที่ครอบคลุม": [
+        {
+          "kind": "link",
+          "id": "contract.invoices"
         }
       ]
     }

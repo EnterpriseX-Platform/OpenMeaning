@@ -314,6 +314,60 @@ export const ObjectType = z
   })
   .strict();
 
+/** A metadata field of a document store, as the store names it (`title`, `signed_date`). */
+const FieldName = z.string().regex(/^[A-Za-z_][A-Za-z0-9_.-]{0,127}$/);
+
+/** A document property read from the store's metadata, never from the file itself. */
+export const DocumentMetadata = z
+  .object({
+    field: FieldName,
+    type: ColumnType.optional(),
+    label: Text.optional(),
+    aliases: Aliases.optional(),
+    sensitivity: Sensitivity.default("internal"),
+  })
+  .strict();
+
+/**
+ * Something a reader (a model, or a person) may propose from a document of this type. The target is
+ * `<object>.<fact property>` or `<object>.<viaFacts link>` that points at this document type. Proposals become facts
+ * only after a person verifies them.
+ */
+export const DocumentExtract = z
+  .object({
+    target: z.string().regex(/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/),
+    /** What to look for, in each language; given to the reader as an instruction. */
+    hint: Text.optional(),
+    /** For a number or integer property: the lowest and highest value a proposal may have. */
+    range: z.tuple([z.number(), z.number()]).optional(),
+  })
+  .strict();
+
+/**
+ * A document type: documents in a documents source (contracts, purchase orders), what is known about them from the
+ * store's metadata, and what may be extracted from them. It is listed and linked like an object type; its content
+ * never enters the ontology or a release.
+ */
+export const DocumentType = z
+  .object({
+    id: Id,
+    label: Text,
+    description: Text.optional(),
+    aliases: Aliases.optional(),
+    /** A source of kind documents, named in openmeaning.yaml. */
+    source: Id,
+    /** Only documents whose metadata field has this value are of this type. */
+    match: z.object({ field: FieldName, equals: z.string().min(1).max(200) }).strict().optional(),
+    metadata: z.record(Id, DocumentMetadata).default({}),
+    extract: z.array(DocumentExtract).max(100).default([]),
+    status: Status.default("draft"),
+    extensions: Extensions.optional(),
+  })
+  .strict();
+
+/** The property every document type has: the store's id of the document. */
+export const DOCUMENT_ID = "document_id";
+
 /** A whole ontology in one document (the bundle form; on disk it is one file per object). */
 export const Ontology = Manifest.extend({
   tables: z.array(Table).default([]),
@@ -321,6 +375,7 @@ export const Ontology = Manifest.extend({
   relations: z.array(Relation).default([]),
   metrics: z.array(Metric).default([]),
   objects: z.array(ObjectType).default([]),
+  documents: z.array(DocumentType).default([]),
 }).strict();
 
 export type LangT = z.infer<typeof Lang>;
@@ -344,6 +399,8 @@ export type ObjectPropertyT = z.infer<typeof ObjectProperty>;
 export type ObjectLinkT = z.infer<typeof ObjectLink>;
 export type ObjectActionT = z.infer<typeof ObjectAction>;
 export type ObjectTypeT = z.infer<typeof ObjectType>;
+export type DocumentTypeT = z.infer<typeof DocumentType>;
+export type DocumentExtractT = z.infer<typeof DocumentExtract>;
 export type KeyEvidenceT = z.infer<typeof KeyEvidence>;
 export type RelationEvidenceT = z.infer<typeof RelationEvidence>;
 export type MetricEvidenceT = z.infer<typeof MetricEvidence>;

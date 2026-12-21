@@ -27,6 +27,7 @@ ontology/
   metrics/<id>.yaml         one per governed metric
   relations.yaml            every relation, under `relations:`
   objects/<id>.yaml         one per object type, read from a named source
+  documents/<id>.yaml       one per document type, in a documents source
 ```
 
 Only the manifest is required. File names other than the manifest and `relations.yaml` carry no meaning: the object
@@ -206,6 +207,45 @@ status: published
 | `links[]` | Exactly one of `match` (properties that read columns), `via: { table, from, to }` (a link table in the same source, for `many_to_many`) or `viaFacts: true` (edges exist only as reviewed facts). |
 | `inverse` | A name for the other direction; it must not clash with the target's own links or properties. |
 
+## Document type: `documents/<id>.yaml`
+
+A document type is a kind of document in a source of kind `documents` (a document store such as Grephi): contracts,
+purchase orders. It says what is known about each document from the store's metadata, and what a reader (a model or
+a person) may propose from its content. Proposals become facts only after a person verifies them; the content itself
+never enters the ontology or a release.
+
+```yaml
+# openmeaning.yaml
+sources:
+  docs: { kind: documents, connection: grephi-finance }
+```
+
+```yaml
+id: contract
+label: { en: Contract, th: สัญญา }
+source: docs                    # a source of kind documents
+match: { field: type, equals: contract }   # which documents are of this type
+metadata:                       # read from the store's metadata, never the file
+  title:     { field: title }
+  signed_on: { field: signed_date, type: date }
+extract:                        # what may be proposed, and where it lands
+  - target: invoice.contract    # a viaFacts link to this document type
+    hint: { en: Invoice numbers this contract covers }
+  - target: customer.payment_terms_days   # a fact: true property
+    range: [0, 365]
+    hint: { en: Payment terms in days }
+status: published
+```
+
+| Key | Rule |
+|---|---|
+| `source` | A source of kind `documents`. |
+| `metadata.*` | A metadata field of the store. `document_id` is reserved: every document type has it, the store's id. |
+| `extract[].target` | `<object>.<property>` where the property is `fact: true`, or `<object>.<link>` where the link is `viaFacts: true` and points at this document type. |
+| `extract[].range` | For an `integer` or `number` property: the lowest and highest value a proposal may have. |
+
+Object types link to a document type with `viaFacts: true` only, since the data holds no key for it.
+
 ## Release: `openmeaning-release/0`
 
 `openmeaning release` compiles the published object types of one folder into one JSON document, the only thing a
@@ -217,6 +257,9 @@ runtime such as PureMeaning loads. Its schema is [spec/schema/release.json](spec
 - builds `names`: every id, label and alias, normalized (Unicode NFC, lower case, single spaces), per language, to
   the objects, properties (`invoice.amount`) and links it names. Ids are under the first language. A name can name
   several things;
+- compiles each document type to an object over its documents source (entity `documents`, key `document_id`, its
+  metadata as properties), and lists it under `documents` with its `match` and its `extract` targets, each marked
+  `property` (with its type) or `link`. A release with no document types has no `documents` field;
 - keeps only the sources the objects use, and only `published` objects (`--include-drafts` for a preview);
 - hashes it: SHA-256 of the canonical JSON without `hash` (keys sorted by their UTF-8 bytes, no whitespace),
   written `sha256:<hex>`. The same folder, version and compiler always give the same hash.

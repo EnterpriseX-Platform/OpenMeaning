@@ -10,3 +10,4 @@ dialect: postgres
 sources:
   erp: { dialect: postgres, connection: erp-finance }
   crm: { dialect: postgres, connection: crm-main }
+  docs: { kind: documents, connection: grephi-finance }

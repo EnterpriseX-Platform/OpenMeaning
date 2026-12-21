@@ -56,7 +56,7 @@ warning (an error with `--strict`). `--update-evidence` writes fresh evidence in
 
 ## `release [dir] --version <n> [--out file] [--include-drafts]`
 
-Compiles the published object types into one `openmeaning-release/0` JSON document
+Compiles the published object and document types into one `openmeaning-release/0` JSON document
 ([schema](../spec/schema/release.json)): links in both directions, a name index in every language, and a SHA-256
 content hash. Refuses a folder with `validate` errors, or a published object linking to one that is not published.
 `--include-drafts` adds drafts for a preview, never for production. The same folder and version always give the same
