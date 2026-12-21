@@ -11,14 +11,7 @@
   `spec/schema/object.json` and `spec/schema/release.json`.
 - `examples/finance-pilot`: invoices in an ERP and customers in a CRM, and the release they compile to.
 
-- DuckDB as a source (`--db file.duckdb`), through the optional `@duckdb/node-api`.
-- SQLite falls back to Node's built-in `node:sqlite` (Node 22.13+) when `better-sqlite3` is not installed, so a fresh
-  clone works on Windows without a C++ toolchain. `OPENMEANING_SQLITE_DRIVER` chooses a driver.
-- `openmeaning draft --offline`: tables, entities and joins from the catalog and the data, with no model or key.
-- `examples/quickstart` (sample sales database with three traps, its ontology, a before/after demo, drift scripts),
-  `npm run quickstart`, `npm run demo`, `npm run om`, and `docs/`.
-
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-21)
 
 First release.
 
@@ -30,3 +23,9 @@ First release.
 - `@open-meaning/cli`: `init`, `draft` (any OpenAI-compatible model, every proposal checked on the data), `check`,
   `validate`, `export` and `import` (JSON or Ossie), and an MCP server over stdio. PostgreSQL and SQLite.
 - A fictional Thai government budget example with a reviewed English and Thai ontology.
+- DuckDB as a source (`--db file.duckdb`), through the optional `@duckdb/node-api`.
+- SQLite falls back to Node's built-in `node:sqlite` (Node 22.13+) when `better-sqlite3` is not installed, so a fresh
+  clone works on Windows without a C++ toolchain. `OPENMEANING_SQLITE_DRIVER` chooses a driver.
+- `openmeaning draft --offline`: tables, entities and joins from the catalog and the data, with no model or key.
+- `examples/quickstart` (sample sales database with three traps, its ontology, a before/after demo, drift scripts),
+  `npm run quickstart`, `npm run demo`, `npm run om`, and `docs/`.
