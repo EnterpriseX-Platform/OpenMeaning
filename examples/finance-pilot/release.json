@@ -2,8 +2,8 @@
   "spec": "openmeaning-release/0",
   "namespace": "finance",
   "version": 1,
-  "hash": "sha256:b63dc96ef8011e5acb95525748fe5e401cf3a5b42eacbdf5bdc20f89898d6896",
-  "compiler": "@open-meaning/cli 0.1.0",
+  "hash": "sha256:b3d22321bc1b3867e9476ce518aca5cee474dc67d514e90d746a4376e6e424e0",
+  "compiler": "@open-meaning/cli 0.2.0",
   "languages": [
     "en",
     "th"

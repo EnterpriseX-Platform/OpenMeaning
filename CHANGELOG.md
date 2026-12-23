@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-23)
 
 - `wordCoverage()` in `@open-meaning/core`, and `check_answerable` now uses it: a question is matched to metrics,
   tables and columns word by word, not only as a whole phrase. A metric is found when the question holds its words in

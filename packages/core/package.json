@@ -1,6 +1,6 @@
 {
   "name": "@open-meaning/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The OpenMeaning format (openmeaning/1) and its rules: schema, validation, read-only SQL guard, evidence checks, table families, question coverage and Apache Ossie conversion. Pure: no database, no model, no file system.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/EnterpriseX-Platform/OpenMeaning#readme",
