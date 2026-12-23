@@ -79,7 +79,7 @@ only unless `--include-drafts`. The folder is re-read as files change. With `--d
 | Tool | |
 |---|---|
 | `ontology_overview` | Entities, metrics and tables. Call first. |
-| `check_answerable` | Which governed metrics, entities, tables and columns a question names; `yes` / `partly` / `no`. |
+| `check_answerable` | Which governed metrics, entities, tables and columns a question names, word by word (any word order, any of the ontology's languages); `yes` / `partly` / `no`. |
 | `search_terms` | Find anything by word or phrase, in any language. |
 | `get_metric` / `get_entity` / `get_table` | Full definitions, with joins and the metrics reading a table. |
 | `find_join_path` | The checked chain of joins between two tables, and its `JOIN` clause. |

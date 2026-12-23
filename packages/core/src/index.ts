@@ -10,6 +10,8 @@ export * from "./closeValues.js";
 export * from "./evidence.js";
 export * from "./families.js";
 export * from "./coverage.js";
+export * from "./words.js";
+export * from "./wordCoverage.js";
 export * from "./joinPath.js";
 export * from "./fanout.js";
 export * from "./validate.js";

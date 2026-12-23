@@ -10,7 +10,7 @@ import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
-  coverage,
+  wordCoverage,
   findJoinPath,
   joinClause,
   judgeMetricRows,
@@ -80,7 +80,7 @@ export function buildTools(load: () => Promise<OntologyT>, opts: { includeDrafts
       description:
         "Before writing SQL for a question, see what the ontology knows about it: the governed metrics, entities, tables, columns and coded values it names, in any of the ontology's languages (Thai included). answerable is yes when a governed metric is named (use get_metric and its SQL rather than writing your own), partly when only tables or columns are, no when nothing is (say so instead of guessing).",
       inputSchema: { question: z.string().min(1).max(2000) },
-      run: async (a) => coverage(String(a.question), await get(), { includeDrafts: opts.includeDrafts }),
+      run: async (a) => wordCoverage(String(a.question), await get(), { includeDrafts: opts.includeDrafts }),
     },
     {
       name: "search_terms",

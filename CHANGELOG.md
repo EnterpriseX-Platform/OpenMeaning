@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `wordCoverage()` in `@open-meaning/core`, and `check_answerable` now uses it: a question is matched to metrics,
+  tables and columns word by word, not only as a whole phrase. A metric is found when the question holds its words in
+  another order ("How much has been paid out as a share?" for the alias "paid out share"); question words ("how many",
+  "กี่", "多少") never match; plurals stem alike; a fiscal year named on both sides must agree and a "not" must be on
+  both or neither. A column or table is named when all the words of its name are in the question, and a table when its
+  description or a reviewed column meaning shares two distinctive words (the Thai a table carries). `coverage()` is
+  unchanged. `tokenize`, `nameScore` and `matchMetrics` are exported too.
 - Object types (`objects/<id>.yaml`) and named `sources:` in the manifest: business objects read from one of several
   sources, with column, money and fact properties, sensitivity, authority, links (`match`, `via`, `viaFacts`,
   inverses) and modeled actions. `validate` checks every reference.

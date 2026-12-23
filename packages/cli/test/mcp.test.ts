@@ -3,7 +3,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { coverage } from "@open-meaning/core";
 import { openDb } from "../src/db/index.js";
+import { loadOntology } from "../src/files.js";
 import { buildTools, cachedLoader } from "../src/mcp.js";
 import { CLI, exampleDb, exampleOntology } from "./helpers.js";
 
@@ -34,6 +36,16 @@ describe("MCP tools", () => {
     expect(yes.metrics).toEqual(["disbursement_rate"]);
     const no = (await tool(tools, "check_answerable").run({ question: "How many employees work remotely?" })) as { answerable: string };
     expect(no.answerable).toBe("no");
+  });
+
+  it("route a question that holds a metric's words in another order, which the whole-phrase check misses", async () => {
+    const dir = exampleOntology();
+    const tools = buildTools(cachedLoader(dir, 0), { includeDrafts: false });
+    const question = "How much has been paid out as a share?"; // the alias is "paid out share"
+    expect(coverage(question, (await loadOntology(dir)).ontology).metrics).toEqual([]);
+    const r = (await tool(tools, "check_answerable").run({ question })) as { answerable: string; metrics: string[] };
+    expect(r.answerable).toBe("yes");
+    expect(r.metrics).toEqual(["disbursement_rate"]);
   });
 
   it("find a join path through checked relations", async () => {
